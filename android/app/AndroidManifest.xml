@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.invinciricker.gofromzero">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:hasCode="true"
+        android:icon="@mipmap/icon"
+        android:label="@string/app_name"
+        android:theme="@style/App">
+
+        <!-- Lets the app open on the outside screen of a Galaxy Z Flip. Without it Samsung says "Open phone to continue". -->
+        <meta-data android:name="com.samsung.android.foldable.cover_launcher_policy_app" android:value="true" />
+        <meta-data android:name="android.supports_size_changes" android:value="true" />
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="mcc|mnc|locale|layoutDirection|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|density|uiMode|colorMode|fontScale|fontWeightAdjustment|grammaticalGender"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- from the widget, and from the button "Open my table in the app" on the web page -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="gofromzero" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="invinciricker.github.io" android:pathPrefix="/go-from-zero/" />
+            </intent-filter>
+            <!-- a table link shared from a chat -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <receiver android:name=".CoverWidget" android:exported="true" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.samsung.android.sdk.subscreen.widget.action.VISIBILITY_CHANGED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/cover_widget" />
+            <meta-data android:name="com.samsung.android.appwidget.provider" android:resource="@xml/samsung_cover_widget" />
+            <meta-data android:name="com.samsung.android.sdk.subscreen.widget.support_visibility_callback" android:value="true" />
+        </receiver>
+
+        <receiver android:name=".Taps" android:exported="false" />
+
+        <service android:name=".Refresh" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+    </application>
+</manifest>

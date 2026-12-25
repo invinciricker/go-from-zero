@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by android/tools/layout.py. One picture, and over it invisible areas to tap. All sizes are shares of 748 by 720 like in Picture.java, so they match the picture at any size. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/mat">
+
+    <ImageView android:id="@+id/picture" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="559" android:baselineAligned="false" android:orientation="horizontal">
+
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="559">
+                <FrameLayout android:id="@+id/board" android:layout_width="match_parent" android:layout_height="match_parent" />
+                <LinearLayout android:id="@+id/points" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:visibility="gone">
+                    <FrameLayout android:layout_height="0dp" android:layout_width="match_parent" android:layout_weight="0.4" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:baselineAligned="false" android:orientation="horizontal">
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                        <FrameLayout android:id="@+id/p0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="A9" />
+                        <FrameLayout android:id="@+id/p1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="B9" />
+                        <FrameLayout android:id="@+id/p2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="C9" />
+                        <FrameLayout android:id="@+id/p3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="D9" />
+                        <FrameLayout android:id="@+id/p4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="E9" />
+                        <FrameLayout android:id="@+id/p5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="F9" />
+                        <FrameLayout android:id="@+id/p6" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="G9" />
+                        <FrameLayout android:id="@+id/p7" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="H9" />
+                        <FrameLayout android:id="@+id/p8" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="J9" />
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:baselineAligned="false" android:orientation="horizontal">
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                        <FrameLayout android:id="@+id/p9" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="A8" />
+                        <FrameLayout android:id="@+id/p10" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="B8" />
+                        <FrameLayout android:id="@+id/p11" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="C8" />
+                        <FrameLayout android:id="@+id/p12" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="D8" />
+                        <FrameLayout android:id="@+id/p13" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="E8" />
+                        <FrameLayout android:id="@+id/p14" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="F8" />
+                        <FrameLayout android:id="@+id/p15" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="G8" />
+                        <FrameLayout android:id="@+id/p16" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="H8" />
+                        <FrameLayout android:id="@+id/p17" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="J8" />
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:baselineAligned="false" android:orientation="horizontal">
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                        <FrameLayout android:id="@+id/p18" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="A7" />
+                        <FrameLayout android:id="@+id/p19" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="B7" />
+                        <FrameLayout android:id="@+id/p20" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="C7" />
+                        <FrameLayout android:id="@+id/p21" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="D7" />
+                        <FrameLayout android:id="@+id/p22" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="E7" />
+                        <FrameLayout android:id="@+id/p23" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="F7" />
+                        <FrameLayout android:id="@+id/p24" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="G7" />
+                        <FrameLayout android:id="@+id/p25" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="H7" />
+                        <FrameLayout android:id="@+id/p26" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="J7" />
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:baselineAligned="false" android:orientation="horizontal">
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                        <FrameLayout android:id="@+id/p27" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="A6" />
+                        <FrameLayout android:id="@+id/p28" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="B6" />
+                        <FrameLayout android:id="@+id/p29" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="C6" />
+                        <FrameLayout android:id="@+id/p30" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="D6" />
+                        <FrameLayout android:id="@+id/p31" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="E6" />
+                        <FrameLayout android:id="@+id/p32" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="F6" />
+                        <FrameLayout android:id="@+id/p33" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="G6" />
+                        <FrameLayout android:id="@+id/p34" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="H6" />
+                        <FrameLayout android:id="@+id/p35" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="J6" />
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:baselineAligned="false" android:orientation="horizontal">
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                        <FrameLayout android:id="@+id/p36" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="A5" />
+                        <FrameLayout android:id="@+id/p37" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="B5" />
+                        <FrameLayout android:id="@+id/p38" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="C5" />
+                        <FrameLayout android:id="@+id/p39" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="D5" />
+                        <FrameLayout android:id="@+id/p40" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="E5" />
+                        <FrameLayout android:id="@+id/p41" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="F5" />
+                        <FrameLayout android:id="@+id/p42" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="G5" />
+                        <FrameLayout android:id="@+id/p43" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="H5" />
+                        <FrameLayout android:id="@+id/p44" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="J5" />
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:baselineAligned="false" android:orientation="horizontal">
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                        <FrameLayout android:id="@+id/p45" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="A4" />
+                        <FrameLayout android:id="@+id/p46" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="B4" />
+                        <FrameLayout android:id="@+id/p47" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="C4" />
+                        <FrameLayout android:id="@+id/p48" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="D4" />
+                        <FrameLayout android:id="@+id/p49" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="E4" />
+                        <FrameLayout android:id="@+id/p50" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="F4" />
+                        <FrameLayout android:id="@+id/p51" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="G4" />
+                        <FrameLayout android:id="@+id/p52" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="H4" />
+                        <FrameLayout android:id="@+id/p53" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="J4" />
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:baselineAligned="false" android:orientation="horizontal">
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                        <FrameLayout android:id="@+id/p54" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="A3" />
+                        <FrameLayout android:id="@+id/p55" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="B3" />
+                        <FrameLayout android:id="@+id/p56" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="C3" />
+                        <FrameLayout android:id="@+id/p57" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="D3" />
+                        <FrameLayout android:id="@+id/p58" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="E3" />
+                        <FrameLayout android:id="@+id/p59" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="F3" />
+                        <FrameLayout android:id="@+id/p60" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="G3" />
+                        <FrameLayout android:id="@+id/p61" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="H3" />
+                        <FrameLayout android:id="@+id/p62" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="J3" />
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:baselineAligned="false" android:orientation="horizontal">
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                        <FrameLayout android:id="@+id/p63" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="A2" />
+                        <FrameLayout android:id="@+id/p64" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="B2" />
+                        <FrameLayout android:id="@+id/p65" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="C2" />
+                        <FrameLayout android:id="@+id/p66" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="D2" />
+                        <FrameLayout android:id="@+id/p67" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="E2" />
+                        <FrameLayout android:id="@+id/p68" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="F2" />
+                        <FrameLayout android:id="@+id/p69" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="G2" />
+                        <FrameLayout android:id="@+id/p70" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="H2" />
+                        <FrameLayout android:id="@+id/p71" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="J2" />
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:baselineAligned="false" android:orientation="horizontal">
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                        <FrameLayout android:id="@+id/p72" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="A1" />
+                        <FrameLayout android:id="@+id/p73" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="B1" />
+                        <FrameLayout android:id="@+id/p74" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="C1" />
+                        <FrameLayout android:id="@+id/p75" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="D1" />
+                        <FrameLayout android:id="@+id/p76" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="E1" />
+                        <FrameLayout android:id="@+id/p77" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="F1" />
+                        <FrameLayout android:id="@+id/p78" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="G1" />
+                        <FrameLayout android:id="@+id/p79" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="H1" />
+                        <FrameLayout android:id="@+id/p80" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="J1" />
+                        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" />
+                    </LinearLayout>
+                    <FrameLayout android:layout_height="0dp" android:layout_width="match_parent" android:layout_weight="0.4" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="189" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="92" android:baselineAligned="false" android:orientation="horizontal">
+                    <FrameLayout android:id="@+id/logo" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                    <FrameLayout android:id="@+id/face" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
+                </LinearLayout>
+                <FrameLayout android:layout_height="0dp" android:layout_width="match_parent" android:layout_weight="184" />
+                <FrameLayout android:id="@+id/main" android:layout_height="0dp" android:layout_width="match_parent" android:layout_weight="116" />
+                <FrameLayout android:id="@+id/one" android:layout_height="0dp" android:layout_width="match_parent" android:layout_weight="76" />
+                <FrameLayout android:id="@+id/two" android:layout_height="0dp" android:layout_width="match_parent" android:layout_weight="91" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <FrameLayout android:id="@+id/strip" android:layout_height="0dp" android:layout_width="match_parent" android:layout_weight="161" />
+    </LinearLayout>
+</FrameLayout>

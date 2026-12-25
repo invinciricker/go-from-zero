@@ -2,6 +2,8 @@
 (function (root) {
   'use strict';
   const GB = root.GoBoard, dpr = Math.min(3, Math.max(1, root.devicePixelRatio || 1));
+  /* the ring around the current button is for people who use a keyboard, so on a touch screen it waits for the first key */
+  addEventListener('keydown', () => document.documentElement.classList.add('keys'), true); addEventListener('pointerdown', () => document.documentElement.classList.remove('keys'), true);
   /* typewriter quotes in the source, proper ones on the page */
   const curly = t => Lang.curly(t), SAID = new Set(['aria-label', 'title', 'placeholder']);
   /* builds an element. Fixed English words are looked up in the current language on the way; names of people go in through raw() */

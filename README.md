@@ -15,6 +15,8 @@ Plain HTML, CSS and JavaScript, no framework and no build needed to run it. Serv
 - `js/engine.js`, `js/net.js`, `js/nn-wasm.js`: a small search on top of a KataGo network, in a web worker, on the player's
   own device. `engine/nn.c` is the source of the WebAssembly part.
 - `js/pocket.js` and `css/pocket.css`: the layout for very small screens.
+- `android/`: a small Android app with a widget for the outside screen of a Galaxy Z Flip. `go-from-zero.apk` is that app,
+  `js/phone.js` is the page's side of it. It has its own README.
 - `js/table.js` and `server/go_zero.sql`: tables shared by a secret link. The database only ever sees a fingerprint of the
   link's code, and the only way in is one function that needs the code.
 - `sw.js`: keeps everything on the phone so it works offline. Run `node tools/stamp.mjs` after changing any file, or

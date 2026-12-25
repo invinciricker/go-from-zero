@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Go from zero</string>
+    <string name="widget_about">Whose move it is, your next lesson, and puzzles you can solve right there.</string>
+    <string name="offline">The app needs a connection the first time it opens. After that it works without one too.</string>
+    <string name="stopped">The page stopped. Your progress is safe.</string>
+    <string name="again">Try again</string>
+</resources>

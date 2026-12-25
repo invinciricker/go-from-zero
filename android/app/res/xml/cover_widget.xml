@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 352 by 339 dp is the whole outside screen of a Galaxy Z Flip 5 or 6; "keyguard" is what Samsung asks for there -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_about"
+    android:initialLayout="@layout/widget"
+    android:minHeight="339dp"
+    android:minResizeHeight="339dp"
+    android:minResizeWidth="352dp"
+    android:minWidth="352dp"
+    android:previewImage="@drawable/preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="4"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="keyguard" />

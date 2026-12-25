@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_about">À qui de jouer, ta prochaine leçon, et des exercices à résoudre sur place.</string>
+    <string name="offline">L’appli a besoin d’une connexion la première fois. Ensuite, elle marche aussi sans.</string>
+    <string name="stopped">La page s’est arrêtée. Ta progression est en sécurité.</string>
+    <string name="again">Réessayer</string>
+</resources>

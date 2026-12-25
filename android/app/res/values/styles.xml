@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mat">#C3C99B</color>
+    <color name="bar">#22343D</color>
+    <color name="ink">#26291A</color>
+    <style name="App" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">@color/mat</item>
+        <item name="android:windowSplashScreenBackground">@color/mat</item>
+        <item name="android:statusBarColor">@color/bar</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/bar</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

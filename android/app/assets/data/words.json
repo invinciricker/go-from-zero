@@ -1,0 +1,110 @@
+{
+"Black to play.": [
+"Black to play.",
+"À Noir de jouer."
+],
+"Hint": [
+"Hint",
+"Indice"
+],
+"Skip": [
+"Skip",
+"Un autre"
+],
+"Next": [
+"Next",
+"Suivant"
+],
+"Try again": [
+"Try again",
+"Réessayer"
+],
+"Why?": [
+"Why?",
+"Pourquoi ?"
+],
+"Play here": [
+"Play here",
+"Jouer ici"
+],
+"Your move": [
+"Your move",
+"À toi de jouer"
+],
+"You start.": [
+"You start.",
+"Tu commences."
+],
+"{0} is thinking.": [
+"{0} is thinking.",
+"{0} réfléchit."
+],
+"Waiting for {0}": [
+"Waiting for {0}",
+"On attend {0}"
+],
+"Start": [
+"Start",
+"Commencer"
+],
+"Play": [
+"Play",
+"Jouer"
+],
+"Practice": [
+"Practice",
+"Exercices"
+],
+"Not this one.": [
+"Not this one.",
+"Pas celui-là."
+],
+"{0} won": [
+"{0} won",
+"{0} a gagné"
+],
+"A draw": [
+"A draw",
+"Égalité"
+],
+"Finished": [
+"Finished",
+"Terminée"
+],
+"Show the answer": [
+"Show the answer",
+"Voir la réponse"
+],
+"You finished the path": [
+"You finished the path",
+"Tu as fini le parcours"
+],
+"That's the ko. Play somewhere else first, and then you can take it back.": [
+"That’s the ko. Play somewhere else first, and then you can take it back.",
+"C’est le ko. Joue d’abord ailleurs, et ensuite tu pourras reprendre."
+],
+"That stone wouldn't have any liberties, so the rules don't allow it.": [
+"That stone wouldn’t have any liberties, so the rules don’t allow it.",
+"Cette pierre n’aurait aucune liberté, les règles l’interdisent donc."
+],
+"That would bring back an earlier position. Play somewhere else first.": [
+"That would bring back an earlier position. Play somewhere else first.",
+"Ça ramènerait une position déjà vue. Joue d’abord ailleurs."
+],
+"{0} of {1} done": [
+"{0} of {1} done",
+"{0} sur {1}"
+],
+"Black": [
+"Black",
+"Noir"
+],
+"White": [
+"White",
+"Blanc"
+],
+"{0} passes": [
+"{0} passes",
+"{0} passe"
+]
+}

@@ -22,7 +22,7 @@
 .pocket .foes{grid-template-columns:minmax(0,1fr);gap:8px}.pocket .foe{padding:9px 12px;gap:11px}.pocket .foe .face{width:42px;height:42px}.pocket .foe b{font-size:18px}.pocket .foe small{font-size:13.5px;margin-top:1px}
 .pocket .form{padding:14px}.pocket fieldset{margin-bottom:12px}.pocket legend{margin-bottom:5px}.pocket .seg{gap:5px}.pocket .seg span{min-width:44px;padding:5px 10px;font-size:14.5px}
 .pocket .sets{gap:8px}.pocket .set{padding:9px 11px;gap:12px}.pocket .set canvas{width:64px!important;height:64px!important}.pocket .set b{font-size:17px}.pocket .set small{font-size:13.5px;margin-top:1px}
-.pocket .page .paper{padding:14px;margin-bottom:10px}
+.pocket .page .paper{padding:14px;margin-bottom:10px}.pocket .page .shot{margin-bottom:12px}
 .pocket .gate{margin:0 auto}.pocket .gate>p{margin-bottom:12px}.pocket .gate>.under{margin-top:12px}.pocket .bowls{gap:10px 14px}.pocket .bowl:last-child small{display:none}.pocket .bowl{width:94px;font-size:17px}.pocket .bowl canvas{margin-bottom:2px}.pocket .bowl small{font-size:13px}
 .pocket .sheet{padding:6px;place-items:start center}.pocket .sheet>.paper{padding:12px 14px}.pocket .sheet h2{margin-bottom:6px}.pocket .sheet .settings{display:flex;align-items:center;gap:10px;margin-top:12px}.pocket .sheet .extra{margin-top:8px}.pocket .sheet .settings .lang button{min-width:46px;height:38px}
 .pocket .toast{bottom:auto;top:8px;padding:9px 14px;font-size:14px;line-height:1.3;width:max-content;max-width:calc(100vw - 20px)}
@@ -46,7 +46,7 @@
 .pocket .lesson:not(.done) .desk.wide{grid-template-areas:"board rail" "strip rail"}.pocket .lesson:not(.done) .desk.wide .leaf{right:calc(var(--rail) + 5px)}
 
 /* the words */
-.pocket :is(.lesson,.game):not(.done) .flow{grid-area:strip;height:100%;min-height:0;margin:0;padding:3px 15px 0 9px;background:var(--paper);color:var(--ink);font-size:15px;line-height:20px;font-weight:500;columns:1;column-gap:30px;column-fill:auto;overflow:hidden;display:block;box-shadow:0 -1px 0 var(--slab-2);z-index:2;user-select:none;-webkit-user-select:none}
+.pocket :is(.lesson,.game):not(.done) .flow{grid-area:strip;height:100%;min-height:0;margin:0;padding:5px 15px 0 9px;background:var(--paper);color:var(--ink);font-size:15px;line-height:20px;font-weight:500;columns:1;column-gap:30px;column-fill:auto;overflow:hidden;display:block;box-shadow:0 -1px 0 var(--slab-2);z-index:2;user-select:none;-webkit-user-select:none}
 .pocket :is(.lesson,.game):not(.done) .flow :is(p,div,h3){display:inline;margin:0;font:inherit}.pocket :is(.lesson,.game):not(.done) .flow p::after{content:' '}
 .pocket :is(.lesson,.game):not(.done) .flow .ask{font-weight:700}
 .pocket :is(.lesson,.game):not(.done) .flow div.said{display:block;break-before:column;margin:0}.pocket .look:not(.done) .flow div.said{display:inline;break-before:auto}.pocket :is(.lesson,.game):not(.done) .flow div.said:empty{display:none}.pocket :is(.lesson,.game):not(.done) .flow .said canvas,.pocket :is(.lesson,.game):not(.done) .flow h3 :is(canvas,.stone,svg){display:inline-block;width:17px!important;height:17px!important;vertical-align:-3.500px;margin-right:6px}
@@ -58,8 +58,8 @@
 
 /* beside the board */
 .pocket :is(.lesson,.solve,.look):not(.done) .top{grid-area:rail;align-self:start;justify-self:end;height:42px;margin:0;padding-right:7px;z-index:4}.pocket :is(.lesson,.solve,.look):not(.done) .top>:not(.steps){display:none}
-.pocket .steps{gap:4px;padding:0;justify-content:end;max-width:64px}.pocket .steps i{width:7px;height:7px;box-shadow:inset 0 0 0 1.3px var(--on-tatami-2)}.pocket .steps i.done{background:var(--on-tatami)}.pocket .steps i.on{margin:0;background:var(--red-ink);box-shadow:none}
-.pocket :is(.lesson,.game):not(.done) .film{grid-area:strip;align-self:start;margin:0;gap:2px;z-index:3;transform:translateY(-4px);background:var(--paper)}.pocket .film button{height:4px;padding:0}.pocket .film button::before{height:4px;border-radius:0;background:var(--slab-2)}.pocket .film button.past::before{background:var(--ink)}.pocket .film button.on::before{background:linear-gradient(90deg,var(--red-ink) var(--p,0%),var(--slab-2) var(--p,0%))}
+.pocket .steps{gap:4px;padding:0;max-width:40px}.pocket .steps i{width:7px;height:7px;box-shadow:inset 0 0 0 1.3px var(--on-tatami-2)}.pocket .steps i.done{background:var(--on-tatami)}.pocket .steps i.on{margin:0;background:var(--red-ink);box-shadow:none}
+.pocket :is(.lesson,.game):not(.done) .film{grid-area:strip;align-self:start;margin:0;gap:2px;z-index:3;background:var(--paper)}.pocket .film button{height:4px;padding:0}.pocket .film button::before{height:4px;border-radius:0;background:var(--slab-2)}.pocket .film button.past::before{background:var(--ink)}.pocket .film button.on::before{background:linear-gradient(90deg,var(--red-ink) var(--p,0%),var(--slab-2) var(--p,0%))}
 .pocket :is(.lesson,.game):not(.done) .ctl{grid-area:rail;align-self:end;margin:0;padding:0 5px 5px;display:grid;grid-template-columns:1fr 1fr;gap:4px;color:var(--on-tatami)}
 .pocket .ctl .gap{display:none}.pocket .ctl .icon{width:100%;height:42px;border-radius:8px}.pocket .ctl .icon:hover{background:none}.pocket .ctl .icon.play,.pocket .ctl .btn{grid-column:1/-1;margin:0}.pocket .ctl .icon.play{height:50px;background:var(--ink)}.pocket .ctl .btn{min-height:46px;padding:4px 6px;font-size:15px}
 .pocket .ctl .icon:nth-child(1){order:2}.pocket .ctl .icon.play{order:1}.pocket .ctl .icon:nth-child(3){order:3}.pocket .ctl .icon:nth-child(4){order:4;grid-column:1/-1;height:34px}.pocket .ctl .btn{order:5}
