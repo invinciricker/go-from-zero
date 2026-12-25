@@ -78,7 +78,8 @@
   function worker() {
     if (root.claude || !('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return; const had = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js').then(r => { document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => { }); }); }, () => { /* private windows don't allow it; the app works without */ });
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) stale = true; });
+    let touched = false; addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; stale = true; if (!touched && !/^(lesson|duo)$/.test(view)) location.reload(); });   // just opened and nothing going on: show the new version at once
   }
 
   /* ---- the path ---- */
