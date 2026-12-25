@@ -1,0 +1,125 @@
+/* app.js: the frame around every screen: top bar, language, who is playing, the shared table, the learning path. */
+(function (root) {
+  'use strict';
+  const { el, raw, icon, stone, initial, canvas, mark, textures, toast, bowl, sheet } = UI, { PATH, FLAT, GAME, next, count } = GoPath, $ = id => document.getElementById(id);
+  const main = $('app'), views = {}; let cur = null, fresh = null, view = 'path', stale = false, joining = false, install = null;
+  const App = root.App = { views, main };
+
+  /* screens are named in the address so they can be linked: #path, #lesson-eyes, #play, #practice, #people */
+  App.go = (hash, arg) => { App.arg = arg; if (location.hash.slice(1) === hash) show(); else location.hash = hash; };
+  function show() {
+    const h = location.hash.slice(1) || 'path'; if (stale && !App.arg && /^(path|play|practice)$/.test(h)) { stale = false; location.reload(); return; }   // a newer version is waiting, and nothing is going on
+    if (cur && cur.leave) cur.leave(); cur = null; Voice.stop(); main.className = ''; main.textContent = '';
+    if (!Store.my() || joining) { nav(); document.documentElement.dataset.view = 'gate'; return gate(); }
+    const m = /^lesson-(\w+)$/.exec(h); let v = m ? 'lesson' : h; if (!views[v]) v = 'path'; view = v; document.documentElement.dataset.view = v; nav(v); cur = views[v](main, m ? m[1] : App.arg, App.arg) || null; App.arg = undefined; scrollTo(0, 0);
+  }
+  App.swap = v => { cur = v; }; App.refresh = show; App.finish = (id, misses) => { const p = Store.my(); if (!p) return; const was = p.done[id]; if (!was) fresh = id; p.done[id] = { t: was ? was.t : Date.now(), m: was ? Math.min(was.m, misses || 0) : misses || 0 }; Store.save(); };
+
+  /* ---- top bar ---- */
+  const head = $('nav'), who = $('who'), tongue = $('lang'), snd = $('sound');
+  function nav(v) {
+    head.textContent = ''; head.setAttribute('aria-label', T('Main')); if (Store.my() && !joining) for (const [k, t] of [['path', 'Path'], ['play', 'Play'], ['practice', 'Practice']]) head.append(el('button', { type: 'button', 'aria-current': v === k || (k === 'path' && (v === 'lesson' || v === 'people')) || (k === 'play' && v === 'duo') ? 'page' : null, onclick: () => App.go(k) }, t, k === 'play' && GoDuo.yours().length ? el('i.dot', { title: 'Your move' }) : null)); face(); head.dataset.dot = GoDuo.yours().length ? 1 : '';
+  }
+  function face() { const p = Store.my(); who.textContent = ''; who.hidden = !p || joining; who.setAttribute('aria-label', T('Players and settings')); if (p) who.append(stone(1, initial(p.name), 34), el('span', null, raw(p.name))); }
+  const switcher = () => Lang.codes.map(c => el('button', { type: 'button', lang: c, 'aria-pressed': String(Lang.cur === c), title: Lang.packs[c].name, onclick: () => Store.lang(c) }, raw(c.toUpperCase())));
+  function frame() { tongue.textContent = ''; tongue.setAttribute('aria-label', T('Language')); tongue.append(...switcher()); $('foot').textContent = Lang.curly(T('The opponent and the coach run on KataGo, an open-source Go engine, inside this page.')); drawSound(); }
+  function drawSound() { snd.textContent = ''; snd.append(icon(Store.prefs.sound ? 'voice' : 'mute')); snd.setAttribute('aria-pressed', Store.prefs.sound); snd.setAttribute('aria-label', T(Store.prefs.sound ? 'Sound is on' : 'Sound is off')); GoSound.on = Store.prefs.sound; }
+  const flipSound = () => { Store.pref('sound', !Store.prefs.sound); drawSound(); GoSound.stone(); };
+  snd.onclick = flipSound; who.onclick = () => accounts(); $('brand').onclick = () => App.go('path'); addEventListener('pointerdown', () => GoSound.wake(), { once: true });
+
+  /* ---- choosing or adding a player ---- */
+  const VISIT = "You're here as a visitor, so whatever you do stays in this browser. To save it to your account, ask whoever sent you the link to invite you by email as an editor.";
+  const busy = () => el('p.think', { 'aria-label': 'Loading' }, el('i'), el('i'), el('i'));
+  function gate() {
+    const wait = joining || !Store.ready, list = Store.list();
+    main.append(el('div.gate', null, el('h1', null, joining ? 'Sitting down at the table' : "Who's playing?"), joining ? null : el('p', null, list.length ? "Pick your bowl. Everyone's lessons, games and puzzles are kept apart." : "Pick a bowl and add your name. That's all it takes."), wait ? busy() : bowls(id => { Store.pick(id); App.go('path'); }), Store.readOnly ? el('p.under', null, VISIT) : !wait && Store.canShare && !Store.shared ? el('p.under', null, el('button.link', { type: 'button', onclick: pasteLink }, 'Somebody sent me a link')) : null));
+  }
+  function bowls(onPick) {
+    const box = el('div.bowls'); for (const p of Store.list()) box.append(el('button.bowl', { type: 'button', onclick: () => onPick(p.id) }, bowl(168, 1, true), raw(p.name), el('small', null, count(p) ? T('{0} of {1} done', count(p), FLAT.length) : 'not started')));
+    box.append(el('button.bowl', { type: 'button', onclick: () => ask('Add a player', '', n => { const id = Store.add(n); Store.my() || Store.sit(id); if (!Store.people[id].lang) Store.people[id].lang = Lang.cur; onPick(id); }, 'Add') }, bowl(168, 1, false), T('Someone new'), el('small', null, 'add a player'))); return box;
+  }
+  function ask(title, value, done, label, field) {
+    const i = el('input.field', Object.assign({ id: 'person-name', maxLength: 24, value, autocomplete: 'off' }, field && field.input)), f = el('form', { onsubmit: e => { e.preventDefault(); if (i.value.trim()) { close(); done(i.value); } } }, el('label', { htmlFor: 'person-name' }, field ? field.label : 'Name'), i, el('div.acts', null, el('button.btn', { type: 'submit' }, label), el('button.link', { type: 'button', onclick: () => close() }, 'Cancel'))), close = sheet(title, f); i.focus();
+  }
+  function accounts() {
+    const list = el('div'), open = f => () => { close(); f(); }, web = Store.canShare, close = sheet('Players', el('div', null, list, el('div.acts', null, el('button.btn', { type: 'button', onclick: open(() => ask('Add a player', '', n => { Store.pick(Store.add(n)); App.go('path'); }, 'Add')) }, 'Add a player'), el('button.link', { type: 'button', onclick: () => close() }, 'Close')),
+      el('div.settings', null, el('div.lang', { role: 'group', 'aria-label': 'Language' }, switcher()), el('button.icon', { type: 'button', 'aria-label': Store.prefs.sound ? 'Sound is on' : 'Sound is off', onclick: open(flipSound) }, icon(Store.prefs.sound ? 'voice' : 'mute'))),
+      web ? el('div.extra', null, el('button.row', { type: 'button', onclick: open(() => App.table()) }, icon('link'), el('span.t', null, el('b', null, Store.shared ? 'The link to this table' : 'Play from several phones'), el('small', null, Store.shared ? (GoTable.waiting ? 'No connection right now. Everything is kept here and handed in later.' : 'For everyone who plays here, on whatever phone they like.') : 'Right now everything stays on this device.'))), canInstall() ? el('button.row', { type: 'button', onclick: open(putOnPhone) }, icon('phone'), el('span.t', null, el('b', null, 'Put it on your home screen'), el('small', null, 'It then opens like any other app, even without a connection.'))) : null)
+        : el('p.soft', { style: 'margin-top:14px;font-size:15px' }, Store.shared && !Store.readOnly ? "Saved online, so it's the same account on whatever device you open this page." : Store.readOnly ? VISIT : 'Saved in this browser only.')));
+    for (const p of Store.list()) list.append(el('div.row', null, stone(1, initial(p.name)), el('span.t', null, el('b', null, raw(p.name)), el('small', null, T('{0} of {1} done', count(p), FLAT.length))), p.id === Store.me ? el('small', null, 'playing now') : el('button.btn.plain.small', { type: 'button', onclick: open(() => { Store.pick(p.id); App.go('path'); }) }, 'Switch'),
+      el('button.icon', { type: 'button', 'aria-label': T('Rename or remove {0}', p.name), onclick: open(() => edit(p)) }, icon('more'))));
+  }
+  function edit(p) {
+    const i = el('input.field', { id: 'person-name', maxLength: 24, value: p.name, autocomplete: 'off' }); let sure = false;
+    const close = sheet('Player', el('form', { onsubmit: e => { e.preventDefault(); Store.rename(p.id, i.value); close(); face(); } }, el('label', { htmlFor: 'person-name' }, 'Name'), i, el('div.acts', null, el('button.btn', { type: 'submit' }, 'Save'), el('button.link.red', { type: 'button', onclick: e => { if (!sure) { sure = true; e.target.textContent = T('Really remove, with all progress?'); return; } Store.remove(p.id); close(); show(); } }, 'Remove this player'))));
+  }
+
+  /* ---- a table shared by link ---- */
+  async function send() {
+    const url = GoTable.link(); if (navigator.share) { try { await navigator.share({ title: 'Go from zero', text: Lang.curly(T('Learn Go with me. This link takes you to our table:')), url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url); toast('The link is copied. Paste it into a message.'); } catch (e) { sheet('The link to this table', el('div', null, el('p', null, 'Copy it and send it to the others:'), el('p.linkbox', null, raw(url)))); }
+  }
+  App.table = () => {
+    if (Store.shared) { const close = sheet('The link to this table', el('div', null, el('p', null, 'Whoever opens it finds the same players here, picks their own bowl and carries on from any phone or computer. You can also play each other that way.'), el('p.soft', { style: 'margin-top:10px' }, 'The link is the only key there is, so only send it to people you want at the table.'), el('div.acts', null, el('button.btn.red', { type: 'button', onclick: () => { close(); send(); } }, 'Send the link'), el('button.link', { type: 'button', onclick: () => { close(); leaveTable(); } }, 'Leave this table')))); return; }
+    const go = el('button.btn.red', { type: 'button', onclick: async () => { go.disabled = true; const ok = await GoTable.open(); close(); if (!ok) { toast("That didn't work. Check the connection and try again."); return; } nav(view); App.table(); } }, 'Open a shared table'), close = sheet('Play from several phones', el('div', null, el('p', null, 'Open a shared table and you get a link. Everybody who opens it can play from their own phone or computer, and you can play each other. No sign-up, no password.'), el('div.acts', null, go, el('button.link', { type: 'button', onclick: () => { close(); pasteLink(); } }, 'Somebody sent me a link'))));
+  };
+  function leaveTable() { const close = sheet('Leave this table?', el('div', null, el('p', null, 'You stay on this device with your own progress. The table goes on without it, and its link brings you back.'), el('div.acts', null, el('button.btn', { type: 'button', onclick: async () => { close(); await GoTable.leave(); App.go('path'); } }, 'Leave'), el('button.link', { type: 'button', onclick: () => close() }, 'Stay')))); }
+  function pasteLink() { ask('Somebody sent me a link', '', v => { const c = GoTable.read(v); if (!c) { toast("That doesn't look like a link to a table."); return; } join(c); }, 'Sit down', { label: 'Paste the link here', input: { id: 'person-name', maxLength: 300, inputMode: 'url' } }); }
+  async function join(code) {
+    joining = true; show(); const r = await GoTable.join(code); joining = false; GoTable.offer = ''; if (r !== 'ok') toast(r === 'none' ? "There's no table behind that link any more." : "No connection right now. Open the link again when you're back online."); history.replaceState(null, '', location.pathname + '#path'); show();
+  }
+  function offered() { const c = GoTable.offer; if (!c) return; if (!GoTable.on) { join(c); return; } const close = sheet('Change tables?', el('div', null, el('p', null, "This device already sits at another table. If you change, you'll need that table's link to go back."), el('div.acts', null, el('button.btn', { type: 'button', onclick: () => { close(); join(c); } }, 'Change'), el('button.link', { type: 'button', onclick: () => { GoTable.offer = ''; close(); } }, 'Stay here')))); }
+
+  /* ---- on the home screen of a phone ---- */
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, apple = /iPhone|iPad|iPod/.test(navigator.userAgent), canInstall = () => !standalone() && !!(install || apple);
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); install = e; });
+  async function putOnPhone() { if (install) { const p = install; install = null; p.prompt(); return; } sheet('Put it on your home screen', el('p', null, 'In Safari, tap the share button at the bottom, then "Add to Home Screen".')); }
+  function worker() {
+    if (root.claude || !('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return; const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(r => { document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => { }); }); }, () => { /* private windows don't allow it; the app works without */ });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) stale = true; });
+  }
+
+  /* ---- the path ---- */
+  views.path = m => {
+    const p = Store.my(), n = count(p), nx = next(p), board = el('div.board'), others = Store.list().filter(q => q.id !== p.id);
+    const cap = el('p'), start = i => i.kind === 'lesson' ? App.go('lesson-' + i.id) : i.kind === 'page' ? App.go(i.id) : App.go('play', { item: i.id });
+    const started = p.cur && p.cur.moves && p.cur.moves.length > 3;
+    const list = el('div.paper.toc'); for (const s of PATH) {
+      const st = GoLessons.stage(s.stage), ol = el('ol'); list.append(el('h2', null, st.name), el('p', null, st.line), ol);
+      for (const i of s.items) { const d = p.done[i.id], here = others.filter(q => { const k = next(q); return count(q) && k && k.id === i.id; }), c = i.kind === 'game' ? 2 : 1;
+        ol.append(el('li', null, el('button.row' + (nx && i.id === nx.id ? '.now' : ''), { type: 'button', onclick: () => start(i) }, d ? stone(c, i.no) : el('span.stone.todo' + (c === 2 ? '.w' : ''), { 'aria-hidden': 'true' }, i.no), el('span.t', null, el('b', null, i.title), el('small', null, i.line)),
+          here.length ? el('span.friends', { title: T('{0} is here', here.map(q => q.name).join(', ')) }, here.map(q => stone(1, initial(q.name)))) : null, d ? (i.kind === 'lesson' ? mark(d.m === 0 ? 'best' : d.m < 3 ? 'good' : 'slow', 26) : mark('good', 26)) : null))); }
+    }
+    m.append(el('div.home', null,
+      el('div.home-board', null, el('figure', null, el('div.slab', null, board), el('figcaption', null, cap))),
+      el('div.home-main', null, el('div.next', null, el('div', null, el('p.soft', null, raw(n ? T('{0} of {1} done, {2}. Next up:', n, FLAT.length, p.name) : T('Start here, {0}:', p.name))), el('h1', null, nx ? nx.title : 'You finished the path'), el('p', null, nx ? nx.line : "You've done everything here. Go and find some real opponents.")), nx ? el('button.btn.red', { type: 'button', onclick: () => start(nx) }, nx.kind === 'lesson' ? 'Start the lesson' : nx.kind === 'page' ? 'Read it' : 'Play') : null, started ? el('button.btn.plain', { type: 'button', onclick: () => App.go('play', { resume: true }) }, 'Back to your game') : null, GoDuo.yours().slice(0, 2).map(M => el('button.btn.plain', { type: 'button', onclick: () => App.go('duo', { id: M.id }) }, raw(T('Your move against {0}', (Store.people[M.b === Store.me ? M.w : M.b] || {}).name || T('someone')))))), list)));
+    const bv = new GoBoard.BoardView(board, { n: 19, coords: false }), at = k => { const b = new Go.Board(19); let last = 0; for (let i = 0; i < k; i++) { last = b.p(GAME[i].charCodeAt(0) - 97, GAME[i].charCodeAt(1) - 97); b.play(last, 1 + i % 2); } return [b, last]; };
+    const upto = Math.min(n, GAME.length), newOne = fresh && p.done[fresh]; fresh = null; const [b, last] = at(newOne ? upto - 1 : upto); bv.sync(b, { instant: true, last }); bv.cv.setAttribute('aria-label', T('A board from 1842')); bv.cv.tabIndex = -1;
+    if (newOne) setTimeout(() => { const [b2, l2] = at(upto); bv.sync(b2, { last: l2 }); }, 650);
+    cap.textContent = Lang.curly(n === 0 ? T('In May 1842 two masters, Shuwa and Gennan Inseki, sat down for a game that took three days. Finish a lesson and their first move goes on the board.') : n === 1 ? T('That is the first move of a game from May 1842. Shuwa had black, Gennan Inseki white. Each thing you finish plays the next one.') : T('{0} moves into the 1842 game between Shuwa (black) and Gennan Inseki (white). Each thing you finish plays the next one.', n));
+    if (!Brain.ready && !Brain.failed) setTimeout(() => { if (cur && cur.home) Brain.boot().catch(() => { }); }, 1800);
+    return { home: true, leave() { bv.destroy(); } };
+  };
+
+  views.people = m => {
+    const block = (t, ...k) => el('section.paper', null, el('h2', null, t), ...k), P = t => el('p', null, t), A = (h, t) => el('a', { href: h, target: '_blank', rel: 'noopener' }, t);
+    m.append(el('div.page', null, el('h1', null, 'Playing real people'), el('p', null, "You can beat a few of the opponents here by now, so it's time to go and lose to humans for a while. Everybody who's any good at this has done that."),
+      block('Where to play', el('p', null, 'The closest thing Go has to chess.com is ', A('https://online-go.com', 'OGS, at online-go.com'), ". It's free, it runs in the browser, and you can pick any board size. If nobody's around there are bots."), P("Start with 9 by 9. A game takes about ten minutes, so you get to see it through from the first stone to the counting.")),
+      block('What the ranks mean', P('Beginners start somewhere around 30 kyu and count down, so 10 kyu is better than 20 kyu. After 1 kyu come the dan ranks, and those count up. On OGS everyone below 25 kyu is simply shown as 25k.'), P("A new account usually starts with a rank that's too high, so don't be surprised if you get crushed in your first few games there. It settles down after that.")),
+      block('Extra stones', P("The weaker player takes black and puts a few stones on the board before the game starts, about one for every rank of difference on the big board. That way two friends who improve at different speeds can still have a close game. You can do that here too, when you play each other.")),
+      block('Manners', el('ul', null, ['Say hi at the start and thanks at the end.', "When you can't see a way back, resign. Nobody minds, and it saves you both twenty minutes.", "When you both think it's over, pass, and check the dead stones together before you accept the score.", 'Ask stronger players if they would look over your game with you. Most of them enjoy it.'].map(t => el('li', null, t)))),
+      block('Lose your first fifty games quickly', P("That's an old saying among Go players. Don't agonise over every move. Play a lot, and after each game find one mistake you'd like to stop making.")),
+      block('Over a real board', el('p', null, 'The French federation keeps ', A('https://ffg.jeudego.org/php/listeClubs.php', 'a list of clubs'), ". They're used to beginners walking in, and playing across a real board is a different thing altogether.")),
+      el('div.acts', null, el('button.btn.red', { type: 'button', onclick: () => { App.finish('people', 0); App.go('path'); } }, 'Done, back to the path'))));
+  };
+
+  App.start = () => {
+    Lang.set(Store.prefs.lang || (Store.my() || {}).lang || Lang.guess()); textures(); new MutationObserver(textures).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', textures);
+    const bc = $('brand-stones'); if (bc) bc.replaceWith(canvas(38, 26, x => { for (const [c, u] of [[2, 25], [1, 13]]) { const s = GoBoard.shade(11.4 * UI.dpr, false), q = GoBoard.stone(c, 11.4 * UI.dpr, 3, false); x.globalAlpha = .7; x.drawImage(s.cv, u - s.R / UI.dpr + 1, 13 - s.R / UI.dpr + 1.4, s.R * 2 / UI.dpr, s.R * 2 / UI.dpr); x.globalAlpha = 1; x.drawImage(q.cv, u - q.R / UI.dpr, 13 - q.R / UI.dpr, q.R * 2 / UI.dpr, q.R * 2 / UI.dpr); } }));
+    frame(); Lang.on(() => { const open = document.querySelector('.sheet'); if (open) open.close(); frame(); if (cur && cur.relang) { nav(view); cur.relang(); } else show(); });
+    addEventListener('hashchange', () => { if (/^#table-/.test(location.hash)) { GoTable.offer = GoTable.read(location.hash); history.replaceState(null, '', location.pathname + '#path'); offered(); return; } show(); });
+    let had = !!Store.my(), rdy = Store.ready, len = Store.list().length, ro = Store.readOnly, sh = Store.shared; Store.on(() => { const h = !!Store.my(), l = Store.list().length, changed = rdy !== Store.ready || l !== len || ro !== Store.readOnly || sh !== Store.shared; if (h !== had || (!h && changed)) { had = h; rdy = Store.ready; len = l; ro = Store.readOnly; sh = Store.shared; if (!joining) show(); } else if (!!head.dataset.dot !== !!GoDuo.yours().length) view === 'path' && cur && cur.home ? show() : nav(view); face(); });
+    Store.connect(); worker(); if (root.GoTable && GoTable.offer) offered(); if (!joining) show();
+  };
+})(self);
