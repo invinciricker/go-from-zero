@@ -17,8 +17,11 @@ Plain HTML, CSS and JavaScript, no framework and no build needed to run it. Serv
 - `js/pocket.js` and `css/pocket.css`: the layout for very small screens.
 - `android/`: a small Android app with a widget for the outside screen of a Galaxy Z Flip. `go-from-zero.apk` is that app,
   `js/phone.js` is the page's side of it. It has its own README.
+- `flip/`: a page with one button that opens the Android app at your table. A link opens in the browser, but the app has a
+  memory of its own, so the table has to be handed over.
 - `js/table.js` and `server/go_zero.sql`: tables shared by a secret link. The database only ever sees a fingerprint of the
   link's code, and the only way in is one function that needs the code.
+  What a link asks for is noted down until the device really sits at that table, so a lost connection can't lose it.
 - `sw.js`: keeps everything on the phone so it works offline. Run `node tools/stamp.mjs` after changing any file, or
   phones that already have the app won't notice there's something new.
 - `tools/check_french.js`: makes sure the French lessons say as much as the English ones and name the same points.

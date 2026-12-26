@@ -75,6 +75,9 @@ html{-webkit-tap-highlight-color:transparent}@media(hover:none){button:active:no
 .row.now{background:linear-gradient(90deg,transparent,var(--paper-2) 12%,var(--paper-2) 88%,transparent)}
 .friends{display:flex}.friends .stone{--s:25px;margin-left:-7px;box-shadow:0 0 0 2px var(--paper)}
 
+/* a slip of paper with something to know: where your table is, or that this page can't reach your phone */
+.slip{padding:15px 20px 17px;margin-bottom:24px;text-align:left}.slip>b{display:block;line-height:1.3}.slip p{font-size:16px;line-height:1.42;margin-top:3px}.slip .acts{margin-top:12px}.slip small{color:var(--ink-2);font-size:14px;line-height:1.35;flex:1 1 170px}.slip:has(>.row){padding-block:2px}.slip>.row{border-top:0}.gate .slip{width:min(420px,100%);margin:34px auto 0}.who-else{margin-top:12px}.sheet .slip{background:none;box-shadow:none;border-top:1px solid var(--rule);border-radius:0;padding:14px 0 0;margin:20px 0 0}
+
 /* lesson and game: board on one side, the note on the other */
 .desk{display:grid;grid-template-columns:minmax(0,min(660px,calc(100vh - 176px))) minmax(330px,430px);gap:38px;align-items:start;justify-content:center}
 .vs .desk,.duo .desk{grid-template-columns:minmax(0,min(660px,calc(100vh - 262px))) minmax(330px,430px)}
@@ -157,7 +160,7 @@ p.after{margin-top:22px;max-width:60ch}
 @media(max-width:940px){
  .vs .left,.duo .left{max-width:min(620px,100%)}
  .home,.desk,.vs .desk,.duo .desk,.pick{grid-template-columns:minmax(0,1fr);gap:26px}.home-board,.desk .right{position:static}.pick .form{grid-area:auto;position:static;scroll-margin:70px 0}.desk .left{justify-self:center;max-width:min(620px,calc(100vh - 210px));max-width:min(620px,100%)}
- .scroll{max-height:none}.home-board{order:2}.home-main{display:contents}.home-main .next{order:1;margin-bottom:0}.home-main .toc{order:3}
+ .scroll{max-height:none}.home-board{order:2}.home-main{display:contents}.home-main .next,.home-main .slip{order:1;margin-bottom:0}.home-main .toc{order:3}
 }
 @media(max-width:700px){
  body{padding-bottom:62px}main{padding:18px 14px 34px}.heri-in{padding:0 10px 0 14px;height:54px}.brand{font-size:18px;padding-right:4px}
