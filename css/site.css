@@ -20,7 +20,7 @@ p{margin:0}button,input,textarea,select{font:inherit;color:inherit}button{cursor
 .nav button{background:none;border:0;color:inherit;padding:0 15px;height:60px;font-weight:700;font-size:16px;position:relative;opacity:.78}
 .nav button:hover{opacity:1}.nav button[aria-current=page]{opacity:1}
 .nav button[aria-current=page]::after{content:'';position:absolute;left:13px;right:13px;bottom:13px;height:5px;background:var(--red-ink);-webkit-mask:var(--stroke) center/100% 100% no-repeat;mask:var(--stroke) center/100% 100% no-repeat}
-.heri .gap{flex:1}
+.heri .gap{flex:1}#fill{display:none}
 .lang{display:flex;flex:none;border-radius:8px;box-shadow:inset 0 0 0 1.5px currentColor;overflow:hidden}.lang button{border:0;background:none;color:inherit;font-weight:700;font-size:14px;letter-spacing:.02em;min-width:38px;height:32px;padding:0 9px;position:relative}.lang button::after{content:'';position:absolute;inset:-7px 0}.lang button[aria-pressed=true]{background:var(--on-heri);color:var(--heri)}
 .paper .lang button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .icon{width:44px;height:44px;border:0;background:none;color:inherit;display:grid;place-items:center;border-radius:50%}.icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.icon:hover{background:rgba(255,255,255,.1)}

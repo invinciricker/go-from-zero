@@ -7,7 +7,8 @@ final class Look {
     static final Model.Files FILES = n -> new String(Files.readAllBytes(Paths.get(AwtPen.ASSETS + "data/" + n)), "UTF-8");
     static final long NOW = 1798210700000L;
     static final List<BufferedImage> SHOTS = new ArrayList<>(); static final List<String> NAMES = new ArrayList<>();
-    static void shot(Model m, boolean night, String name) { AwtPen p = new AwtPen(); new Picture(p, night).draw(m.screen()); SHOTS.add(p.out); NAMES.add(name); }
+    static Picture.Room room = Picture.WHOLE;                                                      // "Look 312 299": the way they look in a frame that leaves 312 by 299 dp
+    static void shot(Model m, boolean night, String name) { AwtPen p = new AwtPen(room.h); new Picture(p, night, room).draw(m.screen()); SHOTS.add(p.out); NAMES.add(name); }
     /** a table with two people; done = the first k steps of the path */
     static Model table(boolean fr, int done) {
         Model m = new Model(FILES, "", fr, NOW); m.s.put("code", "x".repeat(22)); m.s.put("me", "p1");
@@ -20,9 +21,10 @@ final class Look {
     static String moves(int n, String... names) { Board b = new Board(n); StringBuilder s = new StringBuilder(); for (String k : names) s.append(k.equals("pass") ? "zz" : b.code(at(n, k))); return s.toString(); }
     static int at(int n, String k) { return Board.COLS.indexOf(k.charAt(0)) + (n - Integer.parseInt(k.substring(1))) * n; }
     static void open(Model m, String id) { m.v.put("z", id); m.v.put("st", "ask"); m.v.put("h", 0L); m.v.put("tried", false); m.v.put("aim", -1L); m.v.put("mv", -1L); m.v.put("note", ""); }
-    static void sheet(String out, int cols) throws Exception { int gap = 24, w = Picture.W, h = Picture.H, rows = (SHOTS.size() + cols - 1) / cols; BufferedImage o = new BufferedImage(cols * (w + gap) + gap, rows * (h + gap + 22) + gap, BufferedImage.TYPE_INT_RGB); Graphics2D g = o.createGraphics(); g.setColor(new Color(0x55, 0x55, 0x5a)); g.fillRect(0, 0, o.getWidth(), o.getHeight()); g.setFont(new Font("SansSerif", Font.PLAIN, 20)); for (int i = 0; i < SHOTS.size(); i++) { int x = gap + i % cols * (w + gap), y = gap + i / cols * (h + gap + 22); g.drawImage(SHOTS.get(i), x, y, null); g.setColor(new Color(0x18, 0x18, 0x1a)); g.fillRoundRect(x + 378, y + 654, 400, 100, 50, 50); g.setColor(new Color(0x55, 0x55, 0x5a)); g.fillRect(x + 378, y + 720, 370, 24); g.setColor(Color.WHITE); g.drawString(NAMES.get(i), x, y + h + 20); } ImageIO.write(o, "png", new File(out)); System.out.println(out + " " + o.getWidth() + "x" + o.getHeight()); SHOTS.clear(); NAMES.clear(); }
+    static void sheet(String out, int cols) throws Exception { int gap = 24, w = Picture.W, h = room.h, rows = (SHOTS.size() + cols - 1) / cols; BufferedImage o = new BufferedImage(cols * (w + gap) + gap, rows * (h + gap + 22) + gap, BufferedImage.TYPE_INT_RGB); Graphics2D g = o.createGraphics(); g.setColor(new Color(0x55, 0x55, 0x5a)); g.fillRect(0, 0, o.getWidth(), o.getHeight()); g.setFont(new Font("SansSerif", Font.PLAIN, 20)); for (int i = 0; i < SHOTS.size(); i++) { int x = gap + i % cols * (w + gap), y = gap + i / cols * (h + gap + 22); g.drawImage(SHOTS.get(i), x, y, null); if (room.low < h) { g.setColor(new Color(0x18, 0x18, 0x1a)); g.fillRoundRect(x + (int) room.left + 12, y + (int) room.low, 748 - (int) room.left + 12, 100, 50, 50); g.setColor(new Color(0x55, 0x55, 0x5a)); g.fillRect(x + 360, y + h, 412, 100); } if (room != Picture.WHOLE) { java.awt.geom.Area k = new java.awt.geom.Area(new Rectangle(x, y, w, h)); k.subtract(new java.awt.geom.Area(new java.awt.geom.RoundRectangle2D.Float(x, y, w, h, 130, 130))); g.fill(k); } g.setColor(Color.WHITE); g.drawString(NAMES.get(i), x, y + h + 20); } ImageIO.write(o, "png", new File(out)); System.out.println(out + " " + o.getWidth() + "x" + o.getHeight()); SHOTS.clear(); NAMES.clear(); }
 
     public static void main(String[] a) throws Exception {
+        if (a.length > 1) room = Picture.Room.of(Float.parseFloat(a[0]), Float.parseFloat(a[1]));
         for (boolean fr : new boolean[]{false, true}) {
             boolean n = fr; String l = fr ? "fr" : "en";
             Model m = new Model(FILES, "", fr, NOW); shot(m, n, "nobody yet");

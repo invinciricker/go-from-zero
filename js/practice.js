@@ -19,15 +19,15 @@
 
   App.views.practice = (m, arg) => {
     let bv = null, dead = false, run = 0, flow = null, redo = () => { }; m.append(el('p.think', null, el('i'), el('i'), el('i')));
-    data().then(() => { if (dead) return; arg && arg.set && pool(arg.set, Store.my()).length ? solve(arg.set) : menu(); }, () => { m.textContent = ''; m.append(el('div.page', null, el('h1', null, 'Practice'), el('p', null, "The puzzles didn't load. Reload the page to try again."))); });
+    data().then(() => { if (dead) return; arg && arg.set && pool(arg.set, Store.my()).length ? solve(arg.set, arg.first) : menu(); }, () => { m.textContent = ''; m.append(el('div.page', null, el('h1', null, 'Practice'), el('p', null, "The puzzles didn't load. Reload the page to try again."))); });
     const clear = () => { run++; if (flow) flow.stop(); flow = null; if (bv) { bv.destroy(); bv = null; } m.textContent = ''; };
     function menu() {
       clear(); redo = menu; const p = Store.my(); m.className = ''; const box = el('div.sets');
       for (const s of (p.mine.length ? [MINE] : []).concat(SETS)) { const zs = pool(s.id, p); if (!zs.length) continue; box.append(el('button.set', { type: 'button', onclick: () => solve(s.id) }, mini((s.id === 'mixed' ? zs[Math.min(5, zs.length - 1)] : zs[0]).rows, 84), el('span', null, el('b', null, s.name), el('small', null, s.line), el('small', null, T('{0} of {1} solved', solved(p, zs), zs.length))))); }
       m.append(el('div', null, el('div.page', null, el('h1', null, 'Practice'), el('p', null, 'You always play black, and one move is clearly the best. The positions come out of real games between the opponents here, checked by the engine. The ones you miss come back a day later.')), box, p.mine.length ? null : el('p.after', null, "Once you've played a game, your own mistakes turn up here too.")));
     }
-    function solve(id) {
-      clear(); m.className = 'game solve'; const board = el('div.board'), note = el('div.paper.note'), desk = el('div.desk', null, el('button.icon.exit', { type: 'button', 'aria-label': 'Leave', onclick: () => menu() }, icon('close')), el('div.left', null, el('div.slab', null, board)), el('div.right', null, note)); m.append(desk); bv = new GoBoard.BoardView(board, { n: 9, zoom: true }); Pocket.aim(bv, desk); let z = null; Brain.boot().catch(() => { }); redo = () => ask(); next(); scrollTo(0, 0);
+    function solve(id, first) {
+      clear(); m.className = 'game solve'; const board = el('div.board'), note = el('div.paper.note'), desk = el('div.desk', null, el('button.icon.exit', { type: 'button', 'aria-label': 'Leave', onclick: () => menu() }, icon('close')), el('div.left', null, el('div.slab', null, board)), el('div.right', null, note)); m.append(desk); bv = new GoBoard.BoardView(board, { n: 9, zoom: true }); Pocket.aim(bv, desk); let z = null; Brain.boot().catch(() => { }); redo = () => ask(); z = first && pool(id, Store.my()).find(q => q.id === first); if (z) ask(); else next(); scrollTo(0, 0);
       const point = n => { const q = bv.b.parse(n); if (bv.b.c[q] === undefined || bv.b.c[q] === 3) return; bv.set({ marks: new Map([[q, { t: 'ring' }]]) }); };
       function next() { z = pickNext(id, Store.my(), z && z.id); if (!z) return menu(); ask(); }
       function ask(again) {

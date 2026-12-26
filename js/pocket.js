@@ -8,13 +8,17 @@
 
   /* ---- how big everything is. The whole page is scaled at once (--z), and what a finger has to hit keeps its size (see --k in pocket.css) ---- */
   const LO = 0.7, HI = 1.2, able = 'currentCSSZoom' in Element.prototype, tiny = () => innerWidth <= 500, key = () => tiny() ? 'size' : 'sizeWide', usual = () => tiny() ? 0.8 : 1, inside = z => Math.round(Math.max(LO, Math.min(HI, z)) * 100) / 100;
+  /* All of the outside screen of a Flip 5 or 6 is 748 by 720, and nothing else has that shape. The last 66 of it are cameras, on the right half, unless the phone stands on its head */
+  const cams = (W, H) => P.on && W < 500 && Math.abs(W / H - 748 / 720) < 0.012 && !!(root.GoPhone || !(screen.orientation || {}).angle);
   function fit(z) {
-    const s = html.style, W = innerWidth, H = innerHeight; P.z = P.on && able ? inside(z || +Store.prefs[key()] || usual()) : 1; UI.sharp(P.z);
-    if (!P.on) { for (const k of ['--z', '--ll', '--gl']) s.removeProperty(k); html.classList.remove('low', 'three'); return; }
-    const a = Math.max(3, Math.round(54 / (20 * P.z))), b = Math.max(2, Math.round(48 / (20 * P.z)));   // lines of text under a lesson and under a game
+    const s = html.style, W = innerWidth, all = innerHeight, whole = cams(W, all), H = whole ? all * 654 / 720 : all; P.z = P.on && able ? inside(z || +Store.prefs[key()] || usual()) : 1; UI.sharp(P.z);
+    html.classList.toggle('cams', whole);
+    if (!P.on) { for (const k of ['--z', '--ll', '--gl', '--ch']) s.removeProperty(k); html.classList.remove('low', 'three'); return; }
+    const L = whole ? 18 : 20, a = Math.max(3, Math.round((whole ? 43 : 54) / (L * P.z))), b = whole ? a : Math.max(2, Math.round(48 / (L * P.z)));   // lines of text under a lesson and under a game
+    if (whole) s.setProperty('--ch', (all - H) / P.z + 'px'); else s.removeProperty('--ch');
     s.setProperty('--z', P.z); s.setProperty('--ll', a); s.setProperty('--gl', b);
-    html.classList.toggle('low', Math.min(W - Math.max(90, 108 * P.z), H - (a * 20 + 7) * P.z) < 212 + 17 * P.z);   // too little height for the lesson's buttons in two columns
-    html.classList.toggle('three', W - Math.min(W - 90, H - (b * 20 + 6) * P.z) >= 132);                          // enough width for the game's buttons in three
+    html.classList.toggle('low', Math.min(W - Math.max(90, 108 * P.z), H - (a * L + 7) * P.z) < 212 + 17 * P.z);   // too little height for the lesson's buttons in two columns
+    html.classList.toggle('three', W - Math.min(W - 90, H - (b * L + 6) * P.z) >= 132);                          // enough width for the game's buttons in three
   }
   const settle = () => { BoardView.hold = false; for (const v of BoardView.all) v.layout(); };
   P.size = z => { z = inside(z); Store.pref(key(), z); fit(z); settle(); };
@@ -47,11 +51,12 @@
     bv.o.onZoom = face; face(false); desk.append(b); bv.host.addEventListener('touchstart', begin, { passive: false }); return b;
   };
 
-  /* ---- without the browser's bars there is a good deal more room. Once chosen it comes back with the first tap ---- */
+  /* ---- without the browser's bars, or the phone's own buttons in the Android app, there is a good deal more room. In a browser it comes back with the first tap, the app remembers it by itself ---- */
   const alone = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches, full = () => { try { const r = html.requestFullscreen({ navigationUI: 'hide' }); if (r && r.catch) r.catch(() => { }); } catch (e) { /* not here */ } }; let mine = false;
-  P.canFill = () => P.on && document.fullscreenEnabled && !root.claude && !root.Phone && (!!document.fullscreenElement || !alone());
-  P.fill = () => { const on = !document.fullscreenElement; Store.pref('full', on); if (on) full(); else { mine = true; document.exitFullscreen().catch(() => { }); } };
-  addEventListener('click', () => { if (Store.prefs.full && P.canFill() && !document.fullscreenElement) full(); });
+  P.filled = () => root.Phone ? Phone.filled() : !!document.fullscreenElement;
+  P.canFill = () => P.on && !root.claude && (root.Phone ? Phone.canFill && tiny() : document.fullscreenEnabled && (P.filled() || !alone()));
+  P.fill = () => { const on = !P.filled(); if (root.Phone) { Phone.fill(on); return; } Store.pref('full', on); if (on) full(); else { mine = true; document.exitFullscreen().catch(() => { }); } };
+  addEventListener('click', () => { if (!root.Phone && Store.prefs.full && P.canFill() && !P.filled()) full(); });
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && P.on && !mine && !document.hidden) Store.pref('full', false); mine = false; });   // left with a swipe: then it stays off
 
   /* ---- subtitles: the text runs on in columns as wide as the strip, one column is one page ---- */
@@ -95,5 +100,7 @@
 
   /* the size of everything and the full screen, for the settings */
   P.settings = () => P.on ? [!able ? null : el('div.lang.sizes', { role: 'group', 'aria-label': 'Text size' }, el('button', { type: 'button', 'aria-label': 'Smaller', onclick: () => P.step(-1) }, raw('A')), el('button', { type: 'button', 'aria-label': 'Bigger', onclick: () => P.step(1) }, raw('A'))),
-    P.canFill() ? el('button.icon', { type: 'button', 'aria-label': document.fullscreenElement ? 'Leave full screen' : 'Full screen', onclick: P.fill }, icon(document.fullscreenElement ? 'unfill' : 'fill')) : null] : null;
+    P.canFill() ? P.arrows(el('button.icon', { type: 'button', onclick: P.fill })) : null] : null;
+  /* the arrows: outwards to take the whole screen, inwards to give it back */
+  P.arrows = b => { const on = P.filled(); b.textContent = ''; b.append(icon(on ? 'unfill' : 'fill')); b.setAttribute('aria-label', T(on ? 'Leave full screen' : 'Full screen')); return b; };
 })(self);

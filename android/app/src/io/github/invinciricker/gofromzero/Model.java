@@ -336,7 +336,7 @@ final class Model {
         String face = ""; int faceColour; boolean faceHot;             // the other player's stone, top right
         String[] seats; int seatTurn; int[] caps;
         String count = "";
-        String stripId = "", boardId = "", logoId = "@path";
+        String stripId = "", boardId = "", logoId = "@path", wideId = "@path";                  // wide: what the arrows open on the whole screen
         String said() { String t = (title + ". " + bold + " " + text + " " + linkText + link).trim(); return t.startsWith(". ") ? t.substring(2) : t; }
     }
 
@@ -363,7 +363,7 @@ final class Model {
         for (Object o : Json.list(t.get("z"))) { List<Object> m = Json.list(o); q.zones.add(new int[]{(int) Json.num(m.get(0)), (int) Json.num(m.get(1))}); }
         q.title = pick(t.get("t")); q.text = pick(t.get("l"));
         q.count = w("{0} of {1} done", Json.map(person(), "done").size(), path().size());
-        q.main = w(Json.str(t, "kind").equals("game") ? "Play" : "Start"); q.red = true; q.mainId = q.boardId = q.stripId = goTo(t);
+        q.main = w(Json.str(t, "kind").equals("game") ? "Play" : "Start"); q.red = true; q.mainId = q.boardId = q.stripId = q.wideId = goTo(t);
     }
 
     private static int kind(String t) { switch (t) { case "ring": return RING; case "x": return CROSS; case "dot": return DOT; case "lib": return LIBERTY; case "sq": return SQUARE; default: return DOT; } }
@@ -375,7 +375,7 @@ final class Model {
         String st = Json.str(v, "st");
         int h = (int) Json.num(v, "h"), mv = spot("mv"), ok = (int) Json.num(Json.list(z.get("ok")).get(0));
         Map<String, Object> wrong = Json.map(Json.map(z, "w"), String.valueOf(mv));
-        q.n = b.n; q.logoId = "@practice";
+        q.n = b.n; q.logoId = "@practice"; q.wideId = "@puzzle-" + Json.str(z, "id");
         if (st.equals("ask")) {
             int aim = spot("aim");
             q.cells = b.key(); q.play = true; q.last = z.containsKey("last") ? (int) Json.num(z, "last") : -2;
@@ -429,7 +429,7 @@ final class Model {
         Board b = board(g, k);
         String them = nameOf(Json.str(g, me == 1 ? "w" : "b"));
         q.n = b.n; q.cells = b.key(); q.last = k > 0 ? b.move(Json.str(g, "moves"), k - 1) : -2;
-        q.seats = new String[]{nameOf(Json.str(g, "b")), nameOf(Json.str(g, "w"))}; q.seatTurn = t; q.caps = b.caps; q.logoId = "@duo";
+        q.seats = new String[]{nameOf(Json.str(g, "b")), nameOf(Json.str(g, "w"))}; q.seatTurn = t; q.caps = b.caps; q.logoId = q.wideId = "@duo";
         boolean my = t == me;
         if (canPractise()) { q.two = w("Practice"); q.twoId = "practise"; }
         if (passed(g)) { q.text = w("count"); q.main = w("open"); q.mainId = q.stripId = "@duo"; q.red = true; q.seatTurn = 0; return; }

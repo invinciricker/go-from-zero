@@ -18,4 +18,8 @@ sed -i "s#https://lowazqfccvzciuennado.supabase.co#$LOCAL#" "$P/Table.java"
 # the simulated second display of an emulator has number 2, the outside screen of a Flip has number 1
 sed -i 's#d.getDisplay(1) != null#d.getDisplay(2) != null#; s#startsWith("SM-F7") ? 1 : -1#startsWith("SM-F7") ? 2 : -1#' "$P/Widget.java"
 sed -i 's#android:hasCode="true"#android:hasCode="true" android:usesCleartextTraffic="true" android:debuggable="true"#' "$O/app/app/AndroidManifest.xml"
+# without a page that works, the arrows can still be tried: am start -a android.intent.action.VIEW -d 'gofromzero://go/path?less'
+sed -i 's#private void spread(Intent i) {#private void spread(Intent i) { if (i != null \&\& i.getData() != null \&\& "less".equals(i.getData().getQuery())) want(false);#' "$P/MainActivity.java"
+# an emulator with only this small screen allows a widget no more than one picture of full size: SMALL=1 draws them at half the size, so that all of them go through
+[ -z "$SMALL" ] || sed -i 's#float z = pixels / (float) Picture.W;#pixels /= 2; float z = pixels / (float) Picture.W;#' "$P/Widget.java"
 KEYSTORE=$K KEYPASS=testtest KEYALIAS=t OUT=$O/build "$O/app/build.sh"; cp "$O/build/go-from-zero.apk" "$O/app.apk"; ls -l "$O"/*.apk

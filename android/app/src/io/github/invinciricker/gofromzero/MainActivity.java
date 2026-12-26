@@ -4,18 +4,28 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.util.DisplayMetrics;
+import android.util.Log;
+import android.view.Display;
+import android.view.DisplayCutout;
 import android.view.Gravity;
+import android.view.Surface;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceError;
@@ -47,12 +57,16 @@ public final class MainActivity extends Activity {
     private TextToSpeech voice;
     private int voiceState;                                                         // 0 not needed yet, 1 starting, 2 ready, 3 there is none on this phone
     private Runnable whenReady;
+    private boolean wants = true;                                                   // whether the app should take all of the outside screen: yes, until somebody presses the arrows
+    private volatile boolean whole;                                                 // whether it has all of it right now
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        wants = getPreferences(MODE_PRIVATE).getBoolean("whole", true);
         window = new FrameLayout(this);
         window.addView(sorry());
         setContentView(window);
+        spread(getIntent());
         fresh();
         holdPicture(window);
         String to = where(getIntent());
@@ -71,6 +85,40 @@ public final class MainActivity extends Activity {
         });
     }
 
+    /* ---- all of the outside screen ---- */
+
+    /** The phone's own buttons take a tenth of the outside screen, and beside the cameras there would be an empty strip. The page can use both: it knows where the cameras are. */
+    private void fill() {
+        Display d = getDisplay();
+        DisplayMetrics m = new DisplayMetrics();
+        if (d != null) d.getRealMetrics(m);
+        boolean on = wants && d != null && Math.max(m.widthPixels, m.heightPixels) < 560 * m.density && !isInMultiWindowMode();
+        WindowManager.LayoutParams a = getWindow().getAttributes();
+        int beside = on && camerasBelow(d, m) ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+        if (a.layoutInDisplayCutoutMode != beside) { a.layoutInDisplayCutoutMode = beside; getWindow().setAttributes(a); }
+        WindowInsetsController c = getWindow().getInsetsController();
+        if (c != null && on) { c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); c.hide(WindowInsets.Type.systemBars()); }
+        else if (c != null && whole) c.show(WindowInsets.Type.systemBars());
+        whole = on;
+    }
+
+    /** the page expects the cameras where they are on a Flip 5 or 6 that isn't standing on its head: at the bottom, on the right */
+    private static boolean camerasBelow(Display d, DisplayMetrics m) {
+        DisplayCutout k = d.getCutout();
+        return d.getRotation() == Surface.ROTATION_0 && Math.abs(m.widthPixels / (float) m.heightPixels - Picture.W / (float) Picture.WHOLE.h) < 0.012f && (k == null || k.getSafeInsetTop() == 0);
+    }
+
+    private void want(boolean all) { wants = all; getPreferences(MODE_PRIVATE).edit().putBoolean("whole", all).apply(); }
+
+    /** the arrows on the widget ask for the whole screen, whatever was chosen before */
+    private void spread(Intent i) {
+        if (i != null && i.getData() != null && "gofromzero".equals(i.getData().getScheme()) && "full".equals(i.getData().getQuery())) want(true);
+        fill();
+    }
+
+    @Override public void onMultiWindowModeChanged(boolean in, Configuration n) { super.onMultiWindowModeChanged(in, n); fill(); }
+    @Override public void onWindowFocusChanged(boolean has) { super.onWindowFocusChanged(has); if (has) fill(); }
+
     /** Folding the phone, moving to the other screen or getting dark never loads the page again, so nobody loses the move they were thinking about. */
     @Override public void onConfigurationChanged(Configuration n) {
         super.onConfigurationChanged(n);
@@ -80,6 +128,7 @@ public final class MainActivity extends Activity {
         web.setBackgroundColor(getColor(R.color.mat));
         dress();
         light();
+        fill();
     }
 
     /** tells the page whether it is day or night, in case it hasn't noticed; it changes its colours by itself */
@@ -144,6 +193,7 @@ public final class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         setIntent(i);
+        spread(i);
         String to = where(i);
         if (to.isEmpty()) return;
         if (there) web.evaluateJavascript("location.hash='" + to + "'", null); else go(HOME + "#" + to);      // only letters, digits, - and _ get this far
@@ -159,7 +209,7 @@ public final class MainActivity extends Activity {
 
     private final class Client extends WebViewClient {
         @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
-            if (r.getUrl().toString().startsWith(HOME)) return false;
+            if (r.getUrl().toString().startsWith(HOME) && !r.getUrl().toString().endsWith(".apk")) return false;
             if ("https".equals(r.getUrl().getScheme())) leave(new Intent(Intent.ACTION_VIEW, r.getUrl()));               // everything else belongs in a browser
             return true;
         }
@@ -187,6 +237,19 @@ public final class MainActivity extends Activity {
 
         /** puzzles solved on the widget */
         @JavascriptInterface public String results() { return Widget.results(c); }
+
+        /** the arrows on the page: take all of the outside screen, or give the phone's buttons their place back. Also out of a pop-up window. */
+        @JavascriptInterface public void full(boolean on) {
+            runOnUiThread(() -> {
+                want(on);
+                if (on && isInMultiWindowMode() && Build.VERSION.SDK_INT >= 34) try { requestFullscreenMode(FULLSCREEN_MODE_REQUEST_ENTER, null); } catch (RuntimeException e) { Log.w(Widget.TAG, "still a window: " + e); }
+                fill();
+            });
+        }
+        @JavascriptInterface public boolean filled() { return whole; }
+
+        /** which version of the app this is, so that the page can say when there is a newer one */
+        @JavascriptInterface public int version() { try { return (int) c.getPackageManager().getPackageInfo(c.getPackageName(), 0).getLongVersionCode(); } catch (PackageManager.NameNotFoundException e) { return 0; } }
 
         @JavascriptInterface public void share(String text) { runOnUiThread(() -> leave(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))); }
 

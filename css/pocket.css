@@ -1,13 +1,14 @@
 /* pocket.css: the outside screen of a flip phone. Board as big as it goes, buttons beside it, words underneath like subtitles.
    Nothing scrolls while a lesson or a game is on. .pocket is set on <html> by pocket.js, and so is --z, the size of everything:
    the words shrink and grow with it, and whatever a finger has to hit is multiplied by --k, so it stays as big as it was. */
-.pocket{zoom:var(--z,1);touch-action:pan-x pan-y;--vw:calc(100vw/var(--z,1));--vh:calc(100dvh/var(--z,1));--k:calc(1/var(--z,1));--tap:max(44px,calc(40px*var(--k)));--bar:max(42px,calc(38px*var(--k)));--small:max(13.5px,calc(10px*var(--k)));--label:max(11.5px,calc(10px*var(--k)))}
+.pocket{zoom:var(--z,1);touch-action:pan-x pan-y;--vw:calc(100vw/var(--z,1));--ch:0px;--vh:calc(100dvh/var(--z,1) - var(--ch));--lh:20px;--k:calc(1/var(--z,1));--tap:max(44px,calc(40px*var(--k)));--bar:max(42px,calc(38px*var(--k)));--small:max(13.5px,calc(10px*var(--k)));--label:max(11.5px,calc(10px*var(--k)))}
 .pocket body{font-size:15px;line-height:1.36;padding-bottom:0;min-height:var(--vh)}
 .pocket .heri-in{height:var(--bar);padding:0 4px 0 2px;gap:0}
 .pocket .brand,.pocket .heri #sound,.pocket .heri .lang,.pocket claude-share,.pocket .foot{display:none}
 .pocket[data-view=gate] .heri{display:none}
 .pocket .nav{position:static;flex:1;margin:0;padding:0;background:none;box-shadow:none;justify-content:flex-start;gap:0}
 .pocket .nav button{flex:none;height:var(--bar);padding:0 11px;font-size:14.5px}.pocket .nav button[aria-current=page]::after{left:9px;right:9px;bottom:calc(var(--bar)/2 - 15px);height:4px}
+.pocket #fill{display:grid;width:calc(42px*var(--k));height:var(--bar);margin-left:auto}.pocket #fill[hidden]{display:none}.pocket #fill svg{width:calc(19px*var(--k));height:calc(19px*var(--k));stroke-width:2}
 .pocket .who{height:var(--bar);padding:0 max(5px,calc(6px*var(--k)))}.pocket .who .stone{--s:28px!important}
 .pocket main{padding:12px 12px 26px}
 .pocket h1{font-size:23px}.pocket .pick h1,.pocket .page>h1,.pocket .gate h1{font-size:23px;margin-bottom:5px}.pocket .pick h2,.pocket .toc h2,.pocket .page .paper h2,.pocket .sheet h2{font-size:19px}
@@ -32,8 +33,8 @@
 .pocket .toast{bottom:auto;top:8px;padding:9px 14px;font-size:14px;line-height:1.3;width:max-content;max-width:calc(var(--vw) - 20px)}
 
 /* a lesson, a game or a puzzle: three areas, one screen */
-.pocket :is(.lesson,.game):not(.done) .desk{--strip:calc(var(--gl,2)*20px + 6px);--bw:min(calc(var(--vw) - 90px*var(--k)),calc(var(--vh) - var(--strip)));--rail:calc(var(--vw) - var(--bw))}
-.pocket :is(.lesson,.solve,.look):not(.done) .desk{--strip:calc(var(--ll,3)*20px + 7px);--bw:min(calc(var(--vw) - max(108px,calc(90px*var(--k)))),calc(var(--vh) - var(--strip)))}
+.pocket :is(.lesson,.game):not(.done) .desk{--strip:calc(var(--gl,2)*var(--lh) + var(--sp,6px));--bw:min(calc(var(--vw) - 90px*var(--k)),calc(var(--vh) - var(--strip)));--rail:calc(var(--vw) - var(--bw))}
+.pocket :is(.lesson,.solve,.look):not(.done) .desk{--strip:calc(var(--ll,3)*var(--lh) + var(--sp,7px));--bw:min(calc(var(--vw) - max(108px,calc(90px*var(--k)))),calc(var(--vh) - var(--strip)))}
 .pocket .lesson:not(.done) .desk.wide{--bw:min(calc(var(--vw) - 156px),calc(var(--vh) - var(--strip)))}
 .pocket body:has(:is(.lesson,.game):not(.done)){height:var(--vh);overflow:hidden}
 .pocket body:has(:is(.lesson,.game):not(.done)) .heri{display:none}
@@ -55,7 +56,7 @@
 .pocket .lesson:not(.done) .desk.wide{grid-template-areas:"board rail" "strip rail"}.pocket .lesson:not(.done) .desk.wide .leaf{right:calc(var(--rail) + 5px)}
 
 /* the words */
-.pocket :is(.lesson,.game):not(.done) .flow{grid-area:strip;height:100%;min-height:0;margin:0;padding:5px 15px 0 9px;background:var(--paper);color:var(--ink);font-size:15px;line-height:20px;font-weight:500;columns:1;column-gap:30px;column-fill:auto;overflow:hidden;display:block;box-shadow:0 -1px 0 var(--slab-2);z-index:2;user-select:none;-webkit-user-select:none}
+.pocket :is(.lesson,.game):not(.done) .flow{grid-area:strip;height:100%;min-height:0;margin:0;padding:5px 15px 0 9px;background:var(--paper);color:var(--ink);font-size:15px;line-height:var(--lh);font-weight:500;columns:1;column-gap:30px;column-fill:auto;overflow:hidden;display:block;box-shadow:0 -1px 0 var(--slab-2);z-index:2;user-select:none;-webkit-user-select:none}
 .pocket :is(.lesson,.game):not(.done) .flow :is(p,div,h3){display:inline;margin:0;font:inherit}.pocket :is(.lesson,.game):not(.done) .flow p::after{content:' '}
 .pocket :is(.lesson,.game):not(.done) .flow .ask{font-weight:700}
 .pocket :is(.lesson,.game):not(.done) .flow div.said{display:block;break-before:column;margin:0}.pocket .look:not(.done) .flow div.said{display:inline;break-before:auto}.pocket :is(.lesson,.game):not(.done) .flow div.said:empty{display:none}.pocket :is(.lesson,.game):not(.done) .flow .said canvas,.pocket :is(.lesson,.game):not(.done) .flow h3 :is(canvas,.stone,svg){display:inline-block;width:17px!important;height:17px!important;vertical-align:-3.500px;margin-right:6px}
@@ -96,7 +97,7 @@
 .pocket .duo.game:not(.done) .desk .offer .acts{top:auto;bottom:calc(var(--vh) - var(--bw) + 88px*var(--k) + 3px);min-height:0;background:none}.pocket .duo:not(.done) .tools .tool:last-child:nth-child(n){position:fixed;top:0;right:calc(34px*var(--k));width:calc(var(--rail) - 68px*var(--k));height:calc(42px*var(--k));min-height:0;flex-direction:column}.pocket .duo:not(.done) .tools .tool:last-child span{display:none}
 .pocket .offer .now{display:inline}.pocket .duo .status .top{display:none}
 .pocket .askbox{display:none}
-.pocket .demo .telling{position:absolute;left:0;bottom:0;width:var(--vw);height:calc(var(--vh) - var(--bw));background:var(--paper);color:var(--ink);padding:4px 12px;font-size:15px;line-height:20px;z-index:4;display:grid;align-items:center}
+.pocket .demo .telling{position:absolute;left:0;bottom:0;width:var(--vw);height:calc(var(--vh) - var(--bw));background:var(--paper);color:var(--ink);padding:4px 12px;font-size:15px;line-height:var(--lh);z-index:4;display:grid;align-items:center}
 .pocket .demo .turn.cur .acts{display:none!important}.pocket .demo .tool{grid-column:1/-1!important}
 .pocket .quiet .flow:empty{display:none}.pocket .quiet .status .balrow:last-child{grid-area:strip;display:flex!important;align-items:center;gap:12px;padding:0 12px;background:var(--paper);font-size:15px;color:var(--ink)}
 
@@ -113,6 +114,15 @@
 .pocket .eye{width:min(100%,calc(var(--bw) - 28px - 90px*var(--k)));margin:0 auto;border-radius:9px;overflow:hidden;box-shadow:0 0 0 2.5px var(--heri),0 3px 9px rgba(var(--shadow),.5);flex:none}
 .pocket .lens-row{display:flex;align-items:center;justify-content:space-between;color:var(--on-tatami);padding-left:6px;min-height:calc(38px*var(--k))}.pocket .lens-row b{font-size:23px;font-weight:900}.pocket .lens-row .icon{width:calc(40px*var(--k));height:calc(38px*var(--k))}
 .pocket .lens .btn{flex:1;width:100%;min-height:calc(50px*var(--k));max-height:calc(84px*var(--k));margin-top:auto;font-size:16.5px;line-height:1.15;padding:4px}
+
+/* All of a Flip's outside screen. The two cameras cover the bottom on the right (--ch is how high), so what has to be read or touched ends above them,
+   and the way out and the zoom button move into the corner beside them */
+.pocket.cams{--lh:18px;--sp:3px}
+.pocket.cams body{min-height:calc(var(--vh) + var(--ch))}.pocket.cams main{padding-bottom:calc(20px + var(--ch))}.pocket.cams .sheet{padding-bottom:calc(6px + var(--ch))}
+.pocket.cams body:has(:is(.lesson,.game):not(.done)),.pocket.cams main:is(.lesson,.game):not(.done){height:calc(var(--vh) + var(--ch))}.pocket.cams :is(.lesson,.game):not(.done) .desk::after{content:'';position:absolute;left:0;top:100%;width:var(--vw);height:var(--ch);background:var(--paper)}
+.pocket.cams :is(.lesson,.game):not(.done) .flow{padding-top:3px}.pocket.cams :is(.lesson,.game):not(.done) .flow :is(.said,h3) :is(canvas,.stone,svg){margin-block:-3px}
+.pocket.cams :is(.exit,.loupe){grid-area:auto;position:absolute;top:100%;left:0;margin:0;width:calc(58px*var(--k));height:var(--ch);color:var(--ink);border-radius:0}.pocket.cams .loupe{left:calc(58px*var(--k))}.pocket.cams .loupe[aria-pressed=true]{color:var(--red-ink)}
+.pocket.cams :is(.exit,.loupe)::after{content:'';position:absolute;inset:-9px 0 0}.pocket.cams .steps{max-width:none}
 
 /* very low: the browser's own bar is showing */
 .pocket.low .lesson:not(.done) .ctl{grid-template-columns:repeat(3,1fr)}.pocket.low .lesson .ctl .icon.play{grid-column:auto;order:2;height:calc(42px*var(--k))}.pocket.low .lesson .ctl .icon:nth-child(1){order:1}.pocket.low .lesson .ctl .icon:nth-child(4){order:4;grid-column:auto;height:calc(44px*var(--k))}.pocket.low .lesson .ctl .btn{grid-column:2/-1}

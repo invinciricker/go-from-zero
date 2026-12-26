@@ -1,7 +1,7 @@
 #!/bin/sh
 # Tries out the part of the widget that has no Android in it. Needs Java and Node.
 #   test/run.sh Check   plays every answer to every puzzle and 160 games, and compares the rules with the web app's
-#   test/run.sh Look    pictures of the widget in every state, in test/out
+#   test/run.sh Look    pictures of the widget in every state, in test/out; Look 312 299 for a frame that leaves 312 by 299 dp
 #   test/run.sh Shots   the pictures for the web page and for the phone's list of widgets, in test/out
 set -e
 cd "$(dirname "$0")"; mkdir -p out/classes

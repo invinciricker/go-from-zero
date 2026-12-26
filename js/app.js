@@ -5,24 +5,28 @@
   const main = $('app'), views = {}; let cur = null, fresh = null, view = 'path', stale = false, joining = false, install = null;
   const App = root.App = { views, main };
 
-  /* screens are named in the address so they can be linked: #path, #lesson-eyes, #play, #practice, #people */
+  /* screens are named in the address so they can be linked: #path, #lesson-eyes, #play, #practice, #people. #puzzle-z1daef4de5 is practice with that one first: the widget's arrows open it */
   App.go = (hash, arg) => { App.arg = arg; if (location.hash.slice(1) === hash) show(); else location.hash = hash; };
   function show() {
     const h = location.hash.slice(1) || 'path'; if (stale && !App.arg && /^(path|play|practice)$/.test(h)) { stale = false; location.reload(); return; }   // a newer version is waiting, and nothing is going on
     if (cur && cur.leave) cur.leave(); cur = null; Voice.stop(); main.className = ''; main.textContent = '';
     if ((!Store.my() && h !== 'widget') || joining) { nav(); document.documentElement.dataset.view = 'gate'; return gate(); }
-    const m = /^lesson-(\w+)$/.exec(h); let v = m ? 'lesson' : h; if (!views[v]) v = 'path'; view = v; document.documentElement.dataset.view = v; nav(v); cur = views[v](main, m ? m[1] : App.arg, App.arg) || null; App.arg = undefined; scrollTo(0, 0);
+    const z = /^puzzle-(\w+)$/.exec(h); if (z) { history.replaceState(null, '', location.pathname + location.search + '#practice'); App.arg = { set: 'mixed', first: z[1] }; }
+    const m = /^lesson-(\w+)$/.exec(h); let v = m ? 'lesson' : z ? 'practice' : h; if (!views[v]) v = 'path'; view = v; document.documentElement.dataset.view = v; nav(v); cur = views[v](main, m ? m[1] : App.arg, App.arg) || null; App.arg = undefined; scrollTo(0, 0);
   }
   App.swap = v => { cur = v; }; App.refresh = show; App.finish = (id, misses) => { const p = Store.my(); if (!p) return; const was = p.done[id]; if (!was) fresh = id; p.done[id] = { t: was ? was.t : Date.now(), m: was ? Math.min(was.m, misses || 0) : misses || 0 }; Store.save(); };
 
   /* ---- top bar ---- */
   const head = $('nav'), who = $('who'), tongue = $('lang'), snd = $('sound');
   function nav(v) {
-    head.textContent = ''; head.setAttribute('aria-label', T('Main')); if (Store.my() && !joining) for (const [k, t] of [['path', 'Path'], ['play', 'Play'], ['practice', 'Practice']]) head.append(el('button', { type: 'button', 'aria-current': v === k || (k === 'path' && (v === 'lesson' || v === 'people')) || (k === 'play' && v === 'duo') ? 'page' : null, onclick: () => App.go(k) }, t, k === 'play' && GoDuo.yours().length ? el('i.dot', { title: 'Your move' }) : null)); face(); head.dataset.dot = GoDuo.yours().length ? 1 : '';
+    head.textContent = ''; head.setAttribute('aria-label', T('Main')); if (Store.my() && !joining) for (const [k, t] of [['path', 'Path'], ['play', 'Play'], ['practice', 'Practice']]) head.append(el('button', { type: 'button', 'aria-current': v === k || (k === 'path' && (v === 'lesson' || v === 'people')) || (k === 'play' && v === 'duo') ? 'page' : null, onclick: () => App.go(k) }, t, k === 'play' && GoDuo.yours().length ? el('i.dot', { title: 'Your move' }) : null)); face(); drawFill(); head.dataset.dot = GoDuo.yours().length ? 1 : '';
   }
   function face() { const p = Store.my(); who.textContent = ''; who.hidden = !p || joining; who.setAttribute('aria-label', T('Players and settings')); if (p) who.append(stone(1, initial(p.name), 34), el('span', null, raw(p.name))); }
   const switcher = () => Lang.codes.map(c => el('button', { type: 'button', lang: c, 'aria-pressed': String(Lang.cur === c), title: Lang.packs[c].name, onclick: () => Store.lang(c) }, raw(c.toUpperCase())));
   function frame() { tongue.textContent = ''; tongue.setAttribute('aria-label', T('Language')); tongue.append(...switcher()); $('foot').textContent = Lang.curly(T('The opponent and the coach run on KataGo, an open-source Go engine, inside this page.')); drawSound(); }
+  /* the arrows in the top bar of a tiny screen. The size changes a moment after they are pressed, so they are drawn again whenever it does */
+  const arrows = $('fill'); function drawFill() { arrows.hidden = !Pocket.canFill() || !Store.my(); if (!arrows.hidden) Pocket.arrows(arrows); }
+  arrows.onclick = () => { Pocket.fill(); setTimeout(drawFill, 600); }; addEventListener('resize', () => setTimeout(drawFill, 60)); document.addEventListener('fullscreenchange', drawFill); Pocket.watch(drawFill);
   function drawSound() { snd.textContent = ''; snd.append(icon(Store.prefs.sound ? 'voice' : 'mute')); snd.setAttribute('aria-pressed', Store.prefs.sound); snd.setAttribute('aria-label', T(Store.prefs.sound ? 'Sound is on' : 'Sound is off')); GoSound.on = Store.prefs.sound; }
   const flipSound = () => { Store.pref('sound', !Store.prefs.sound); drawSound(); GoSound.stone(); };
   snd.onclick = flipSound; who.onclick = () => accounts(); $('brand').onclick = () => App.go('path'); addEventListener('pointerdown', () => GoSound.wake(), { once: true });
@@ -111,11 +115,18 @@
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; stale = true; if (!touched && !asking && !/^(lesson|duo)$/.test(view)) location.reload(); });   // just opened and nothing going on: show the new version at once
   }
 
+  /* inside an older version of the Android app */
+  function newer() {
+    if (!root.Phone || !Phone.old || Store.prefs.app === Phone.NEW) return null;
+    const n = el('div.paper.slip', null, el('b', null, "There's a newer app"), el('p', null, 'It takes the whole outside screen, and its widget has a bigger board. It installs over this one and keeps everything.'), el('div.acts', null, el('a.btn', { href: 'https://github.com/invinciricker/go-from-zero/raw/main/go-from-zero.apk' }, 'Get it'), el('button.link', { type: 'button', onclick: () => { Store.pref('app', Phone.NEW); n.remove(); } }, 'Not now')));
+    return n;
+  }
+
   /* ---- the path ---- */
   views.path = m => {
     const p = Store.my(), n = count(p), nx = next(p), board = el('div.board'), others = Store.list().filter(q => q.id !== p.id);
     const cap = el('p'), start = i => i.kind === 'lesson' ? App.go('lesson-' + i.id) : i.kind === 'page' ? App.go(i.id) : App.go('play', { item: i.id });
-    const started = p.cur && p.cur.moves && p.cur.moves.length > 3, slip = root.claude ? Store.readOnly ? null : handover() : n > 3 && !(root.GoTable && GoTable.offer) ? null : elsewhere(), off = slip && slip.fill ? Store.on(slip.fill) : null;
+    const started = p.cur && p.cur.moves && p.cur.moves.length > 3, slip = root.claude ? Store.readOnly ? null : handover() : n && newer() || (n > 3 && !(root.GoTable && GoTable.offer) ? null : elsewhere()), off = slip && slip.fill ? Store.on(slip.fill) : null;
     const list = el('div.paper.toc'); for (const s of PATH) {
       const st = GoLessons.stage(s.stage), ol = el('ol'); list.append(el('h2', null, st.name), el('p', null, st.line), ol);
       for (const i of s.items) { const d = p.done[i.id], here = others.filter(q => { const k = next(q); return count(q) && k && k.id === i.id; }), c = i.kind === 'game' ? 2 : 1;
@@ -155,7 +166,7 @@
       step('1', 'Get the app', P("The widget comes with a small Android app: this same Go from zero in a window of its own, which opens on the outside screen too."), el('div.acts', null, el('a.btn.red', { href: home + 'go-from-zero.apk', download: 'go-from-zero.apk' }, 'Download the app')), P("It isn't in the Play Store, so the phone asks whether your browser may install apps. Allow it for this once. If it offers to scan the app first, let it."), P("If the phone says the app is blocked, that's Samsung's Auto Blocker. You find it in Settings under Security and privacy. Switch it off, install the app, and switch it back on."), P('The app can use the internet and make the phone vibrate, and nothing else.'), P("If you already have it, download it again to get the latest version. It installs over the old one and keeps everything.")),
       step('2', 'Open it once', P(code ? 'This button takes your table along, so the same players and games are there. Then pick your bowl.' : 'Then pick your bowl, or paste the link to your table.'), el('div.acts', null, el('a.btn', { href: there }, code ? 'Open my table in the app' : 'Open the app'))),
       step('3', 'Put the widget there', P('Open Settings, then Cover screen, then Widgets, and add Go from zero.'), P('It also works on the outside screen itself: swipe left to your widgets, hold one down, swipe left until you see a plus, and tap it.')),
-      step('4', 'Play', P('Tap a point and you see your stone there, half transparent. Tap it again, or tap "Play here", and it stays.'), P('Small boards are played on the widget itself, bigger ones open in the app. Without a connection everything waits on the phone and is handed in later.')),
+      step('4', 'Play', P("The arrows at the top open the same thing on the whole screen, without a frame and without the phone's own buttons. The arrows in the app bring the buttons back."), P('Tap a point and you see your stone there, half transparent. Tap it again, or tap "Play here", and it stays.'), P('Small boards are played on the widget itself, bigger ones open in the app. Without a connection everything waits on the phone and is handed in later.')),
       el('div.acts', null, el('button.btn.plain', { type: 'button', onclick: () => App.go('path') }, 'Back to the path'))));
   };
 

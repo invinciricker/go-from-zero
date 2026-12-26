@@ -18,8 +18,11 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.util.AtomicFile;
 import android.util.Log;
+import android.util.SizeF;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -33,6 +36,8 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -44,7 +49,6 @@ final class Widget {
     private static final ExecutorService ONE = Executors.newSingleThreadExecutor();
     private static final int SOON = 1, NOW_AND_THEN = 2;
     private static final PendingIntent[] TAPS = new PendingIntent[81];
-    private static Bitmap picture;
 
     interface Change { void on(Model m); }
 
@@ -162,29 +166,85 @@ final class Widget {
 
     private static int[] ids(Context c) { return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, CoverWidget.class)); }
 
+    /**
+     * The outside screen of a Flip 6 is 352 by 339 dp. Some versions of Samsung's software give a widget all of it, others keep a frame around it, so there
+     * is a picture for each, and the phone takes the one that fits: Android compares these sizes with the room the widget really has. The first one is
+     * for a phone that doesn't say; it is safe anywhere, because it keeps clear of the cameras.
+     */
+    private static final SizeF ANY = new SizeF(10, 10), FRAME = new SizeF(200, 150), WHOLE = new SizeF(344, 331);
+
     private static void show(Context c, Model m) {
         int[] ids = ids(c);
         if (ids.length == 0) return;
-        AppWidgetManager.getInstance(c).updateAppWidget(ids, views(c, m.screen()));
+        AppWidgetManager w = AppWidgetManager.getInstance(c);
+        Model.Screen q = m.screen();
+        for (int id : ids) {
+            SizeF room = room(w.getAppWidgetOptions(id));
+            try { w.updateAppWidget(id, views(c, q, room)); } catch (IllegalArgumentException e) { Log.w(TAG, "only one picture: " + e.getMessage()); w.updateAppWidget(id, one(c, q, room)); }      // Android limits how large all pictures of a widget may be together
+        }
     }
 
-    static RemoteViews views(Context c, Model.Screen q) {
+    /** how much room the phone says the widget has, in dp; null when it says nothing useful */
+    static SizeF room(Bundle o) {
+        if (o == null) return null;
+        ArrayList<SizeF> l = Build.VERSION.SDK_INT >= 33 ? o.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF.class) : o.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES);
+        SizeF s = l != null && !l.isEmpty() ? l.get(0) : new SizeF(o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH), o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT));
+        float a = s.getWidth() < 1 ? 0 : s.getHeight() / s.getWidth();
+        return s.getWidth() < 200 || s.getWidth() > 700 || a < 0.7f || a > 1.4f ? null : s;
+    }
+
+    private static boolean framed(SizeF room) { return room != null && (room.getWidth() < WHOLE.getWidth() || room.getHeight() < WHOLE.getHeight() || Math.abs(room.getHeight() / room.getWidth() - 720 / 748f) > 0.03f); }
+
+    private static RemoteViews views(Context c, Model.Screen q, SizeF room) {
+        Map<SizeF, RemoteViews> all = new HashMap<>();
+        Bitmap whole = draw(c, q, Picture.W, Picture.WHOLE);
+        all.put(ANY, views(c, q, whole, Picture.WHOLE)); all.put(WHOLE, views(c, q, whole, Picture.WHOLE));
+        all.put(FRAME, views(c, q, draw(c, q, Picture.W, Picture.FRAME), Picture.FRAME));
+        if (framed(room)) all.put(new SizeF(room.getWidth() - 3, room.getHeight() - 3), one(c, q, room));
+        return new RemoteViews(all);
+    }
+
+    /** the picture for exactly this room: sharp, and round stones stay round */
+    private static RemoteViews one(Context c, Model.Screen q, SizeF room) {
+        Picture.Room p = framed(room) ? Picture.Room.of(room.getWidth(), room.getHeight()) : Picture.WHOLE;
+        return views(c, q, draw(c, q, framed(room) ? Math.round(room.getWidth() * Picture.DP) : Picture.W, p), p);
+    }
+
+    /** the picture, as many pixels wide as it will be on the screen */
+    private static Bitmap draw(Context c, Model.Screen q, int pixels, Picture.Room room) {
         boolean night = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        if (picture == null) picture = Bitmap.createBitmap(Picture.W, Picture.H, Bitmap.Config.ARGB_8888);
-        new Picture(new AndroidPen(c, new Canvas(picture)), night).draw(q);
+        float z = pixels / (float) Picture.W;
+        Bitmap b = Bitmap.createBitmap(pixels, Math.round(room.h * z), Bitmap.Config.ARGB_8888);
+        Canvas on = new Canvas(b);
+        on.scale(z, z);
+        new Picture(new AndroidPen(c, on), night, room).draw(q);
+        return b;
+    }
+
+    private static RemoteViews views(Context c, Model.Screen q, Bitmap picture, Picture.Room room) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
-        v.setImageViewBitmap(R.id.picture, picture.copy(Bitmap.Config.ARGB_8888, false));
+        shares(v, room.h, room.board);
+        v.setImageViewBitmap(R.id.picture, picture);
         v.setContentDescription(R.id.picture, q.said());
         v.setViewVisibility(R.id.points, q.play ? View.VISIBLE : View.GONE);
         if (q.play) for (int p = 0; p < 81; p++) v.setOnClickPendingIntent(POINTS[p], TAPS[p] != null ? TAPS[p] : (TAPS[p] = tap(c, "tap:" + p)));
         place(c, v, R.id.board, q.play ? "" : q.boardId, q.main);
-        place(c, v, R.id.logo, q.logoId, c.getString(R.string.app_name));
+        place(c, v, R.id.logo, q.face.isEmpty() ? q.logoId : "", c.getString(R.string.app_name));
         place(c, v, R.id.face, q.face.isEmpty() ? "" : "game", q.face);
+        place(c, v, R.id.wide, q.wideId + "?full", c.getString(R.string.whole));
         place(c, v, R.id.main, q.mainId, q.main);
         place(c, v, R.id.one, q.oneId, q.one);
         place(c, v, R.id.two, q.twoId, q.two);
         place(c, v, R.id.strip, q.stripId, q.link.isEmpty() ? q.main : q.link);
         return v;
+    }
+
+    /** lays the areas to tap over the parts of the picture. Setting the sizes again, to the nothing they had, makes Android measure them anew. */
+    private static void shares(RemoteViews v, int h, int board) {
+        v.setFloat(R.id.down, "setWeightSum", h / (float) board); v.setViewLayoutHeight(R.id.upper, 0, TypedValue.COMPLEX_UNIT_PX);
+        v.setFloat(R.id.under, "setWeightSum", h / (float) (h - board)); v.setViewLayoutHeight(R.id.strip, 0, TypedValue.COMPLEX_UNIT_PX);
+        v.setFloat(R.id.across, "setWeightSum", Picture.W / (float) board); v.setViewLayoutWidth(R.id.wood, 0, TypedValue.COMPLEX_UNIT_PX);
+        v.setFloat(R.id.beside, "setWeightSum", Picture.W / (float) (Picture.W - board)); v.setViewLayoutWidth(R.id.rail, 0, TypedValue.COMPLEX_UNIT_PX);
     }
 
     /** one tappable area; an id that starts with @ opens that page of the app */

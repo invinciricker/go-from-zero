@@ -19,6 +19,10 @@
 
   const P = root.Phone = {
     start() { take(); tell(); Store.on(() => { clearTimeout(timer); timer = setTimeout(tell, 300); }); Lang.on(tell); document.addEventListener('visibilitychange', () => { if (document.hidden) tell(); else take(); }); },
+    /* the app is installed by hand, so nothing but this page can tell that there is a newer one. NEW is its number, CODE in android/build.sh */
+    NEW: 3, get old() { return !(typeof G.version === 'function' && G.version() >= P.NEW); },
+    /* taking the whole outside screen, without the phone's own buttons. Older versions of the app can't */
+    canFill: typeof G.full === 'function', filled: () => typeof G.filled === 'function' && !!G.filled(), fill: on => G.full(!!on),
     said(id, ok) { const f = waits.get(id); waits.delete(id); if (f) f(ok); },
     voice: { speak: (text, o) => new Promise((ok, no) => { const id = ++ids; waits.set(id, v => v ? ok() : no(new Error('not spoken'))); G.say(text, o.language, String(id)); }), stop() { G.hush(); for (const id of [...waits.keys()]) P.said(id, false); } }
   };

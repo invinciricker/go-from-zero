@@ -5,4 +5,5 @@
     <string name="offline">The app needs a connection the first time it opens. After that it works without one too.</string>
     <string name="stopped">The page stopped. Your progress is safe.</string>
     <string name="again">Try again</string>
+    <string name="whole">Whole screen</string>
 </resources>
