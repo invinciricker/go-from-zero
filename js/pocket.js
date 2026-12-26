@@ -19,7 +19,7 @@
   const settle = () => { BoardView.hold = false; for (const v of BoardView.all) v.layout(); };
   P.size = z => { z = inside(z); Store.pref(key(), z); fit(z); settle(); };
   P.step = by => P.size(P.z * (by > 0 ? 1.08 : 1 / 1.08));
-  const set = () => { const v = mq.matches, same = v === P.on; P.on = v; html.classList.toggle('pocket', v); fit(); if (!same) subs.forEach(f => f(v)); };
+  const set = () => { const v = mq.matches, same = v === P.on; P.on = v; html.classList.toggle('pocket', v); fit(); if (same) return; for (const b of BoardView.all) b.whole(0); subs.forEach(f => f(v)); };   // opened or folded: the whole board first
   P.watch = f => { subs.add(f); return () => subs.delete(f); }; mq.addEventListener('change', set); addEventListener('resize', set); set();
 
   /* ---- two fingers ---- */

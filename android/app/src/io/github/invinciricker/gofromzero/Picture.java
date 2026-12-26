@@ -135,7 +135,7 @@ final class Picture {
             face(i + 1, q.seats[i], x, y, 58);
             lid(BOARD + 131, y, q.caps[i + 1], 2 - i);
         }
-        if (!q.count.isEmpty()) { String[] l = wrap(q.count, Pen.BOLD, 30, 150); for (int i = 0; i < l.length; i++) pen.text(l[i], MID, 206 + i * 36 - (l.length - 1) * 18, Pen.BOLD, 30, Pen.CENTRE, onMatSoft); }
+        if (!q.count.isEmpty()) { String[] l = wrap(q.count, Pen.BOLD, 27, 150); for (int i = 0; i < l.length; i++) pen.text(l[i], MID, 206 + i * 33 - (l.length - 1) * 16, Pen.BOLD, 27, Pen.CENTRE, onMatSoft); }
         if (!q.main.isEmpty()) {
             float w = 168, h = 92, x = MID - w / 2, y = MAIN_Y - h / 2;
             if (q.red) pen.box(x, y, w, h, 14, 0, red); else pen.box(x + 2, y + 2, w - 4, h - 4, 13, 4, onMat);
@@ -165,17 +165,17 @@ final class Picture {
 
     /** the words on a button: one line, or two if one would get too small */
     private void label(String s, float x, float y, float w, int colour) {
-        float z = 36;
-        while (z > 30 && pen.width(s, Pen.BOLD, z) > w) z -= 1;
-        String[] l = pen.width(s, Pen.BOLD, z) > w ? wrap(s, Pen.BOLD, 32, w) : new String[]{s};
-        if (l.length > 1) z = 32;
+        float z = 31;
+        while (z > 27 && pen.width(s, Pen.BOLD, z) > w) z -= 1;
+        String[] l = pen.width(s, Pen.BOLD, z) > w ? wrap(s, Pen.BOLD, 28, w) : new String[]{s};
+        if (l.length > 1) z = 28;
         for (String k : l) while (z > 22 && pen.width(k, Pen.BOLD, z) > w) z -= 1;
         for (int i = 0; i < l.length; i++) pen.text(l[i], x, y + z * 0.36f + (i - (l.length - 1) / 2f) * z * 1.12f, Pen.BOLD, z, Pen.CENTRE, colour);
     }
 
     private void under(String s, float y) {
         if (s.isEmpty()) return;
-        float z = 33;
+        float z = 29;
         while (z > 22 && pen.width(s, Pen.BOLD, z) > 162) z -= 1;
         float w = pen.width(s, Pen.BOLD, z);
         pen.text(s, MID, y + z * 0.36f, Pen.BOLD, z, Pen.CENTRE, onMat);
@@ -189,28 +189,28 @@ final class Picture {
     private void strip(Model.Screen q) {
         pen.rect(0, BOARD, W, H - BOARD, paper); pen.rect(0, BOARD, W, 2.5f, rule);
         float x = LEFT, y = TOP;
-        if (!q.mark.isEmpty()) { int k = "best good slow mistake blunder".indexOf(q.mark); k = k <= 0 ? 0 : k < 10 ? 1 : k < 15 ? 2 : k < 23 ? 3 : 4; pen.image("marks-" + t + ".png", k * 64, 0, 64, 64, 14, TOP + 12, 60, 60, 1); x = 88; }
+        if (!q.mark.isEmpty()) { int k = "best good slow mistake blunder".indexOf(q.mark); k = k <= 0 ? 0 : k < 10 ? 1 : k < 15 ? 2 : k < 23 ? 3 : 4; pen.image("marks-" + t + ".png", k * 64, 0, 64, 64, 17, TOP + 12, 50, 50, 1); x = 78; }
         if (!q.title.isEmpty()) {
-            float z = 42;
-            while (z > 28 && pen.width(q.title, Pen.TITLE, z) > W - LEFT * 2) z -= 1;
-            pen.text(q.title, LEFT, TOP + 43, Pen.TITLE, z, Pen.LEFT, ink);
-            flow("", q.text, LEFT, LEFT, TOP + 52, soft, 31);
+            float z = 36;
+            while (z > 26 && pen.width(q.title, Pen.TITLE, z) > W - LEFT * 2) z -= 1;
+            pen.text(q.title, LEFT, TOP + 39, Pen.TITLE, z, Pen.LEFT, ink);
+            flow("", q.text, LEFT, LEFT, TOP + 47, soft, 27);
             return;
         }
         if (!q.link.isEmpty()) {
-            pen.text(q.bold, LEFT, TOP + 38, Pen.BOLD, 34, Pen.LEFT, ink);
-            float z = 31, a = pen.width(q.linkText, Pen.PLAIN, z), b = pen.width(q.link, Pen.BOLD, z);
-            while (z > 24 && a + b > W - LEFT * 2) { z -= 1; a = pen.width(q.linkText, Pen.PLAIN, z); b = pen.width(q.link, Pen.BOLD, z); }
-            pen.text(q.linkText, LEFT, TOP + 77, Pen.PLAIN, z, Pen.LEFT, soft); pen.text(q.link, LEFT + a, TOP + 77, Pen.BOLD, z, Pen.LEFT, ink); pen.rect(LEFT + a, TOP + 85, b, 3, ink);
+            pen.text(q.bold, LEFT, TOP + 36, Pen.BOLD, 29, Pen.LEFT, ink);
+            float z = 27, a = pen.width(q.linkText, Pen.PLAIN, z), b = pen.width(q.link, Pen.BOLD, z);
+            while (z > 22 && a + b > W - LEFT * 2) { z -= 1; a = pen.width(q.linkText, Pen.PLAIN, z); b = pen.width(q.link, Pen.BOLD, z); }
+            pen.text(q.linkText, LEFT, TOP + 73, Pen.PLAIN, z, Pen.LEFT, soft); pen.text(q.link, LEFT + a, TOP + 73, Pen.BOLD, z, Pen.LEFT, ink); pen.rect(LEFT + a, TOP + 80, b, 2.6f, ink);
             return;
         }
-        flow(q.bold, q.text, x, LEFT, y, ink, 35);
+        flow(q.bold, q.text, x, LEFT, y + 3, ink, 29);
     }
 
     /** as large as fits: full lines above the cameras, a shorter one beside them. Too long for that, and it ends at an earlier full stop. */
     private void flow(String bold, String text, float first, float left, float top, int colour, float most) {
         for (String s = text; ; ) {
-            for (float z = most; z >= 26; z -= 1) {
+            for (float z = most; z >= 23; z -= 1) {
                 List<String> l = lines(bold, s, first, left, top, z);
                 if (l == null) continue;
                 float y = top + z * 1.12f, x = first;
