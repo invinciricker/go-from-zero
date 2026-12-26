@@ -50,51 +50,108 @@
     x.beginPath(); x.moveTo(cx - r + j(1), cy - r + j(2)); x.quadraticCurveTo(cx + j(3), cy + j(4), cx + r + j(5), cy + r + j(6)); x.stroke(); x.beginPath(); x.moveTo(cx + r + j(7), cy - r + j(8)); x.quadraticCurveTo(cx + j(9), cy + j(10), cx - r + j(11), cy + r + j(12)); x.stroke();
   }
 
+  const lim = (v, a, b) => Math.max(a, Math.min(b, v)), calm = () => root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const between = (a, b) => [(a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1];
+
   class BoardView {
-    /* o: {n, crop:[x0,y0,x1,y1], coords, onPlay(p), label, turn} */
+    /* o: {n, crop:[x0,y0,x1,y1], coords, onPlay(p), label, turn, zoom, onZoom(on)} */
     constructor(host, o) {
       this.host = host; host.__view = this; this.o = o || {}; this.cv = document.createElement('canvas'); this.cv.className = 'board-cv'; if (this.o.still) { this.cv.tabIndex = -1; this.cv.setAttribute('aria-hidden', 'true'); } else { this.cv.tabIndex = 0; this.cv.setAttribute('role', 'application'); this.cv.setAttribute('aria-label', T('Go board')); } host.appendChild(this.cv);
       this.live = document.createElement('div'); this.live.className = 'sr'; this.live.setAttribute('aria-live', 'polite'); host.appendChild(this.live);
-      this.st = new Map(); this.marks = new Map(); this.zones = null; this.own = null; this.labels = new Map(); this.nums = null; this.ghost = null; this.last = 0; this.turn = 1; this.enabled = false; this.anims = []; this.arrow = null; this.aim = 0; this.cross = 0;
-      this.resetN(this.o.n || 9, this.o.crop);
+      this.st = new Map(); this.marks = new Map(); this.zones = null; this.own = null; this.labels = new Map(); this.nums = null; this.ghost = null; this.last = 0; this.turn = 1; this.enabled = false; this.anims = []; this.arrow = null; this.aim = 0; this.cross = 0; if (this.o.zoom) host.classList.add('zooms');
+      this.k = 1; this.fx = this.fy = 0.5;   // how close the board is, and which spot of it (0 to 1) sits in the middle of its window
+      this.mq = matchMedia('(prefers-color-scheme: dark)'); this.resetN(this.o.n || 9, this.o.crop); BoardView.all.add(this);
       this.ro = new ResizeObserver(() => this.layout()); this.ro.observe(host); this.bind();
       this.mo = new MutationObserver(() => { this.base = null; this.draw(); }); this.mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      this.mq = matchMedia('(prefers-color-scheme: dark)'); this.onmq = () => { this.base = null; this.draw(); }; this.mq.addEventListener('change', this.onmq);
+      this.onmq = () => { this.base = null; this.draw(); }; this.mq.addEventListener('change', this.onmq);
     }
-    destroy() { this.ro.disconnect(); this.mo.disconnect(); this.mq.removeEventListener('change', this.onmq); this.dead = true; this.host.textContent = ''; }
+    destroy() { this.dead = true; this.wait(); this.stop(); BoardView.all.delete(this); this.ro.disconnect(); this.mo.disconnect(); this.mq.removeEventListener('change', this.onmq); this.host.textContent = ''; }
     get night() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : this.mq.matches; }
-    resetN(n, crop) { this.n = n; this.b = new Go.Board(n); this.crop = crop || [0, 0, n - 1, n - 1]; this.st.clear(); this.anims = []; this.cur = this.b.p(n >> 1, n >> 1); this.base = null; this.layout(); }
+    resetN(n, crop) { this.n = n; this.b = new Go.Board(n); this.crop = crop || [0, 0, n - 1, n - 1]; this.st.clear(); this.anims = []; this.cur = this.b.p(n >> 1, n >> 1); this.base = null; this.stop(); this.k = 1; this.fx = this.fy = 0.5; this.told(false); this.layout(); }
+    /* the small-screen layout scales the whole page, so a point of ours isn't always a point on the glass */
+    get scale() { const w = this.host.offsetWidth; return w ? this.host.getBoundingClientRect().width / w : 1; }
+    /* how wide a square is under the finger: now, and with the whole board showing */
+    get finger() { return this.cell * this.scale; }
+    get unit() { return this.host.getBoundingClientRect().width * this.cell / this.w; }
     layout() {
-      const w = this.host.clientWidth; if (!w) return; const [x0, y0, x1, y1] = this.crop, cols = x1 - x0, rows = y1 - y0, m = this.o.coords === false ? 0.74 : 0.9;
-      const cell = w / (cols + m * 2), h = Math.round(cell * (rows + m * 2)), d = Math.min(3, Math.max(1, root.devicePixelRatio || 1));
-      if (this.w === w && this.h === h && this.dpr === d && this.base && this.cell === cell) return; this.w = w; this.h = h; this.dpr = d; this.cell = cell; this.m = m;
-      this.cv.width = Math.round(w * d); this.cv.height = Math.round(h * d); this.cv.style.height = h + 'px'; this.base = null; this.draw();
+      const W = this.host.clientWidth; if (!W || this.dead) return; if (BoardView.hold && this.base) { this.place(); return; }
+      const [x0, y0, x1, y1] = this.crop, m = this.o.coords === false ? 0.74 : 0.9, w = W * this.k, cell = w / (x1 - x0 + m * 2), th = cell * (y1 - y0 + m * 2), h = this.k === 1 ? Math.round(th) : th;
+      const d = Math.min(Math.max(1, Math.min(4, (root.devicePixelRatio || 1) * this.scale)), 2200 / w); this.m = m;
+      if (this.w === w && this.h === h && this.dpr === d && this.base && this.cell === cell) { this.place(); return; } this.w = w; this.h = h; this.dpr = d; this.cell = cell; this.at1 = this.k === 1;
+      this.cv.width = Math.round(w * d); this.cv.height = Math.round(h * d); this.base = null; this.place(); this.paint();
     }
+
+    /* ---- closer: the board gets bigger behind its window. While fingers are on it the picture is only stretched, afterwards it is drawn again ---- */
+    place() {
+      const s = this.cv.style, H = this.host, W = H.clientWidth; if (!W || !this.w) return;
+      if (this.k === 1 && this.at1) { H.classList.remove('near'); H.style.height = s.width = s.transform = ''; s.height = BoardView.hold ? 'auto' : this.h + 'px'; return; }
+      const V = W * this.h / this.w; H.classList.add('near'); H.style.height = V + 'px'; s.width = this.w + 'px'; s.height = this.h + 'px';
+      s.transform = `translate(${W / 2 - this.fx * W * this.k}px,${V / 2 - this.fy * V * this.k}px) scale(${W * this.k / this.w})`;
+    }
+    get zoomed() { return this.k > 1.02; }
+    get far() { return lim(64 / this.unit, 2.6, 5); }
+    told(on) { if (on !== !!this.toldOn) { this.toldOn = on; if (this.o.onZoom) this.o.onZoom(on); } }
+    stop() { if (!this.glide) return; cancelAnimationFrame(this.glide); this.glide = 0; this.layout(); }
+    /* any spot of the board can be pulled to the middle of the window, so the far corners come to the thumb */
+    shift(dx, dy) { const r = this.host.getBoundingClientRect(); this.fx = lim(this.fx - dx / r.width / this.k, 0, 1); this.fy = lim(this.fy - dy / r.height / this.k, 0, 1); this.place(); }
+    fling(vx, vy) { let t = performance.now(); const go = n => { const dt = lim(n - t, 0, 40), f = Math.exp(-dt / 230); t = n; this.shift(vx * dt, vy * dt); vx *= f; vy *= f; this.glide = Math.hypot(vx, vy) > 0.02 && !this.dead ? requestAnimationFrame(go) : 0; }; if (Math.hypot(vx, vy) > 0.08) this.glide = requestAnimationFrame(go); }
+    zoomTo(k, fx, fy, ms) {
+      this.stop(); k = lim(k, 1, this.far); if (k < 1.06) { k = 1; fx = fy = 0.5; } this.told(k > 1); const to = [fx - 0.5 / k, fy - 0.5 / k, 1 / k], from = [this.fx - 0.5 / this.k, this.fy - 0.5 / this.k, 1 / this.k], t0 = performance.now();
+      const end = () => { this.glide = 0; this.k = k; this.fx = fx; this.fy = fy; this.layout(); }; if (calm() || !this.w || ms === 0) { end(); return; }
+      const go = n => { const t = lim((n - t0) / (ms || 230), 0, 1), e = 1 - (1 - t) ** 3; if (t >= 1 || this.dead) { end(); return; } const [l, u, s] = from.map((a, i) => a + (to[i] - a) * e); this.k = 1 / s; this.fx = l + s / 2; this.fy = u + s / 2; this.place(); this.glide = requestAnimationFrame(go); }; this.glide = requestAnimationFrame(go);
+    }
+    whole(ms) { if (this.k !== 1 || this.glide) this.zoomTo(1, 0.5, 0.5, ms); }
+    part(p) { const [x, y] = this.xy(p); return [x / this.w, y / this.h]; }
+    shows(p) { const [x0, y0, x1, y1] = this.crop, a = this.b.x(p), b = this.b.y(p); return a >= x0 && a <= x1 && b >= y0 && b <= y1; }
+    closer() { const k = lim(40 / this.unit, 1.7, 2.6), h = 0.5 / k, p = this.aim || this.last || [...this.marks.keys()][0], [a, b] = p && this.shows(p) ? this.part(p) : [0.5, 0.5]; this.zoomTo(k, lim(a, h, 1 - h), lim(b, h, 1 - h)); }
+    /* what the talk is about has to be in sight: move over to it, or step back if it doesn't fit */
+    look(ps) {
+      if (!this.zoomed || this.hands || this.drag) return; const f = ps.filter(p => p && this.shows(p)).map(p => this.part(p)); if (!f.length) return;
+      const u = this.cell / this.w, v = this.cell / this.h, xs = f.map(q => q[0]), ys = f.map(q => q[1]), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys), h = 0.5 / this.k;
+      if (a >= this.fx - h + u * 0.3 && b <= this.fx + h - u * 0.3 && c >= this.fy - h + v * 0.3 && d <= this.fy + h - v * 0.3) return;
+      const A = Math.max(0, a - u * 1.3), B = Math.min(1, b + u * 1.3), C = Math.max(0, c - v * 1.3), D = Math.min(1, d + v * 1.3), k = Math.max(1, Math.min(this.k, 1 / (B - A), 1 / (D - C))), H = 0.5 / k; this.zoomTo(k, lim(this.fx, B - H, A + H), lim(this.fy, D - H, C + H), 260);
+    }
+    /* two fingers: the spot that was between them stays between them */
+    grab(p, q) { this.quiet(); this.stop(); const r = this.host.getBoundingClientRect(), [x, y, d] = between(p, q); this.hands = { d, k: this.k, x: this.fx + ((x - r.left) / r.width - 0.5) / this.k, y: this.fy + ((y - r.top) / r.height - 0.5) / this.k }; }
+    pull(p, q) { const g = this.hands; if (!g) return; const r = this.host.getBoundingClientRect(), [x, y, d] = between(p, q), far = this.far; let k = g.k * d / g.d; k = k < 1 ? 1 - (1 - k) * 0.3 : k > far ? far + (k - far) * 0.2 : k; this.k = k; this.fx = lim(g.x - ((x - r.left) / r.width - 0.5) / k, 0, 1); this.fy = lim(g.y - ((y - r.top) / r.height - 0.5) / k, 0, 1); this.place(); }
+    release() { if (!this.hands) return; this.hands = null; const k = this.k; if (k < 1.12) this.whole(); else if (k > this.far) this.zoomTo(this.far, this.fx, this.fy); else { this.layout(); this.told(true); } }
+    quiet() { this.wait(); if (this.held) { this.held = false; this.setAim(this.was); } this.down = this.drag = null; }
+    /* a finger that lands may be the first of two, so give the second one a moment before anything shows */
+    wait(f) { clearTimeout(this.soon); this.soon = f ? setTimeout(() => { this.soon = 0; f(); }, 85) : 0; }
     xy(p) { return [(this.b.x(p) - this.crop[0] + this.m) * this.cell, (this.b.y(p) - this.crop[1] + this.m) * this.cell]; }
-    at(ev) { const r = this.cv.getBoundingClientRect(), x = Math.round((ev.clientX - r.left) / this.cell - this.m) + this.crop[0], y = Math.round((ev.clientY - r.top) / this.cell - this.m) + this.crop[1]; const [x0, y0, x1, y1] = this.crop; return x < x0 || y < y0 || x > x1 || y > y1 ? 0 : this.b.p(x, y); }
+    /* where on the board a finger or a mouse is, counted in squares */
+    spot(ev) { const r = this.cv.getBoundingClientRect(), q = this.w / r.width / this.cell; return [Math.round((ev.clientX - r.left) * q - this.m) + this.crop[0], Math.round((ev.clientY - r.top) * q - this.m) + this.crop[1]]; }
+    at(ev) { const [x, y] = this.spot(ev), [x0, y0, x1, y1] = this.crop; return x < x0 || y < y0 || x > x1 || y > y1 ? 0 : this.b.p(x, y); }
     /* the nearest point, even when the finger is a little off the board */
-    near(ev) { const r = this.cv.getBoundingClientRect(), [x0, y0, x1, y1] = this.crop, f = (v, a, b) => Math.max(a, Math.min(b, v)); return this.b.p(f(Math.round((ev.clientX - r.left) / this.cell - this.m) + x0, x0, x1), f(Math.round((ev.clientY - r.top) / this.cell - this.m) + y0, y0, y1)); }
+    near(ev) { const [x, y] = this.spot(ev), [x0, y0, x1, y1] = this.crop; return this.b.p(lim(x, x0, x1), lim(y, y0, y1)); }
     setAim(p) { if (p === this.aim) return; this.aim = p; if (this.o.onAim) this.o.onAim(p); this.draw(); }
     /* another cut-out of the same position, for the magnifier */
     frame(crop, b) { this.n = b.N; this.crop = crop; this.b = b.clone(); this.st.clear(); for (const p of b.points()) if (b.c[p]) this.st.set(p, { c: b.c[p] }); this.anims = []; this.base = null; this.layout(); }
     bind() {
-      const c = this.cv; let touch = false, held = false, was = 0; const aims = () => this.enabled && !this.o.onTap && this.o.aiming && this.o.aiming();
-      /* tiny screens: press and slide to aim, let go, then confirm; tapping the same point again confirms too */
-      c.addEventListener('pointerdown', e => { if (!aims()) return; held = true; was = this.aim; this.setAim(this.near(e)); try { c.setPointerCapture(e.pointerId); } catch (err) { /* the finger is gone already */ } });
-      c.addEventListener('pointermove', e => { if (held) this.setAim(this.near(e)); });
-      c.addEventListener('pointercancel', () => { held = false; });
-      c.addEventListener('pointerup', e => { if (!held) return; held = false; this.down = null; e.stopImmediatePropagation(); const p = this.aim; if (p && p === was && !this.b.c[p]) { this.setAim(0); if (this.o.onPlay) this.o.onPlay(p); } });
-      c.addEventListener('pointermove', e => { if (!this.enabled || e.pointerType === 'touch' || held || aims()) return; const p = this.at(e); if (p !== this.hover) { this.hover = p; this.draw(); } });
-      c.addEventListener('pointerleave', () => { this.hover = 0; this.draw(); });
-      c.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; this.down = [e.clientX, e.clientY]; });
-      c.addEventListener('pointerup', e => {
+      const c = this.cv, h = this.host; let touch = false; const aims = () => this.enabled && !this.o.onTap && this.o.aiming && this.o.aiming(), grip = e => { try { h.setPointerCapture(e.pointerId); } catch (err) { /* the finger is gone already */ } };
+      /* tiny screens: press and slide to aim, let go, then confirm; tapping the same point again confirms too. Zoomed in, a finger moves the board and a tap aims */
+      h.addEventListener('pointerdown', e => {
+        if (!e.isPrimary) return; this.stop(); touch = e.pointerType === 'touch'; this.down = [e.clientX, e.clientY]; this.was = this.aim;
+        if (this.zoomed) { this.drag = { x: e.clientX, y: e.clientY, on: false, way: [] }; grip(e); } else if (aims()) { const p = this.near(e); this.held = true; grip(e); if (touch) this.wait(() => this.setAim(p)); else this.setAim(p); }
+      });
+      h.addEventListener('pointermove', e => {
+        if (!e.isPrimary) return; const g = this.drag;
+        if (g) { const dx = e.clientX - g.x, dy = e.clientY - g.y; if (!g.on && Math.hypot(dx, dy) < 9) return; g.x = e.clientX; g.y = e.clientY; g.way.push([e.timeStamp, g.x, g.y]); if (g.way.length > 5) g.way.shift(); if (g.on) this.shift(dx, dy); g.on = true; this.down = null; return; }
+        if (this.held) { if (this.soon && Math.hypot(e.clientX - this.down[0], e.clientY - this.down[1]) < 7) return; this.wait(); this.setAim(this.near(e)); return; } if (!this.enabled || e.pointerType === 'touch' || aims()) return; const p = this.at(e); if (p !== this.hover) { this.hover = p; this.draw(); }
+      });
+      h.addEventListener('pointercancel', () => { this.wait(); this.held = false; this.down = this.drag = null; });
+      h.addEventListener('pointerleave', () => { this.hover = 0; this.draw(); });
+      h.addEventListener('pointerup', e => {
+        if (!e.isPrimary) return; const g = this.drag; this.drag = null;
+        if (g && g.on) { const a = g.way[0], z = g.way[g.way.length - 1], dt = z[0] - a[0]; if (dt > 0 && e.timeStamp - z[0] < 60 && !calm()) this.fling((z[1] - a[1]) / dt, (z[2] - a[2]) / dt); return; }
+        if (this.held) { if (this.soon) { this.wait(); this.setAim(this.near(e)); } this.held = false; this.down = null; const p = this.aim; if (p && p === this.was && !this.b.c[p]) { this.setAim(0); if (this.o.onPlay) this.o.onPlay(p); } return; }
         if (!this.down || Math.hypot(e.clientX - this.down[0], e.clientY - this.down[1]) > 14) return; const p = this.at(e); this.down = null; if (!p || !this.enabled) { if (p && this.o.onTap) this.o.onTap(p); return; }
-        if (this.o.onTap && this.o.onTap(p) === true) return;
-        if (touch && this.cell < 30 && this.aim !== p) { this.setAim(p); return; } this.setAim(0); if (this.o.onPlay) this.o.onPlay(p);
+        if (this.o.onTap && this.o.onTap(p) === true) return; const twice = aims();
+        if ((twice || (touch && this.finger < 30)) && this.aim !== p) { this.setAim(p); return; } if (twice && this.b.c[p]) return; this.setAim(0); if (this.o.onPlay) this.o.onPlay(p);
       });
       c.addEventListener('keydown', e => {
         const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; const [x0, y0, x1, y1] = this.crop;
-        if (k && this.enabled) { e.preventDefault(); e.stopPropagation(); const x = Math.max(x0, Math.min(x1, this.b.x(this.cur) + k[0])), y = Math.max(y0, Math.min(y1, this.b.y(this.cur) + k[1])); this.cur = this.b.p(x, y); this.keys = true; this.say(T(['{0}, empty', '{0}, black', '{0}, white'][this.b.c[this.cur]], this.b.name(this.cur))); this.draw(); }
+        if (k && this.enabled) { e.preventDefault(); e.stopPropagation(); const x = Math.max(x0, Math.min(x1, this.b.x(this.cur) + k[0])), y = Math.max(y0, Math.min(y1, this.b.y(this.cur) + k[1])); this.cur = this.b.p(x, y); this.keys = true; this.look([this.cur]); this.say(T(['{0}, empty', '{0}, black', '{0}, white'][this.b.c[this.cur]], this.b.name(this.cur))); this.draw(); }
         else if ((e.key === 'Enter' || e.key === ' ') && this.enabled) { e.preventDefault(); e.stopPropagation(); if (this.o.onTap && this.o.onTap(this.cur) === true) return; if (this.o.onPlay) this.o.onPlay(this.cur); }
       });
       c.addEventListener('blur', () => { this.keys = false; this.draw(); });
@@ -103,11 +160,11 @@
     setTurn(c, enabled) { this.turn = c; this.enabled = enabled; this.setAim(0); this.cv.style.cursor = enabled ? 'pointer' : 'default'; this.draw(); }
     /* bring the stones in line with a position, dropping and lifting whatever changed */
     sync(b, o) {
-      o = o || {}; const now = performance.now(); let placed = 0, lifted = 0; const quiet = o.instant || (root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-      for (const p of b.points()) { const v = b.c[p], s = this.st.get(p); if (s && s.c !== v) { this.st.delete(p); if (!quiet) this.anims.push({ k: 'lift', p, c: s.c, t: now + (o.liftDelay === undefined ? 90 : o.liftDelay) + lifted * 22, d: 260 }); lifted++; } if (v && (!s || s.c !== v)) { this.st.set(p, { c: v }); if (!quiet) this.anims.push({ k: 'drop', p, c: v, t: now + placed * (o.stagger || 0), d: 150 }); placed++; } }
-      this.b = b.clone(); if (o.last !== undefined) this.last = o.last; if (o.sound !== false && !o.instant && root.GoSound) { if (placed) root.GoSound.stone(); if (lifted && placed) root.GoSound.take(lifted); } this.draw(); return { placed, lifted };
+      o = o || {}; const now = performance.now(), fresh = []; let placed = 0, lifted = 0; const quiet = o.instant || calm();
+      for (const p of b.points()) { const v = b.c[p], s = this.st.get(p); if (s && s.c !== v) { this.st.delete(p); if (!quiet) this.anims.push({ k: 'lift', p, c: s.c, t: now + (o.liftDelay === undefined ? 90 : o.liftDelay) + lifted * 22, d: 260 }); lifted++; } if (v && (!s || s.c !== v)) { this.st.set(p, { c: v }); if (!quiet) this.anims.push({ k: 'drop', p, c: v, t: now + placed * (o.stagger || 0), d: 150 }); placed++; fresh.push(p); } }
+      this.b = b.clone(); if (o.last !== undefined) this.last = o.last; if (o.sound !== false && !o.instant && root.GoSound) { if (placed) root.GoSound.stone(); if (lifted && placed) root.GoSound.take(lifted); } this.draw(); if (placed < 4 && !o.instant) this.look(fresh); return { placed, lifted };
     }
-    set(o) { for (const k of ['marks', 'zones', 'own', 'labels', 'nums', 'last', 'ghost', 'arrow', 'cross']) if (o[k] !== undefined) this[k] = o[k]; this.draw(); }
+    set(o) { const see = this.zoomed ? (o.marks ? [...o.marks.keys()].filter(p => !this.marks.has(p)) : []).concat(o.arrow || []) : []; for (const k of ['marks', 'zones', 'own', 'labels', 'nums', 'last', 'ghost', 'arrow', 'cross']) if (o[k] !== undefined) this[k] = o[k]; this.draw(); if (see.length) this.look(see); }
     draw() { if (this.raf || this.dead) return; this.raf = requestAnimationFrame(() => { this.raf = 0; this.paint(); }); }
     paintBase() {
       const d = this.dpr, c = this.cell * d, w = this.cv.width, h = this.cv.height, night = this.night, base = wood(w, h, 7 + this.n * 31, night), x = base.getContext('2d'), [x0, y0, x1, y1] = this.crop, n = this.n, m = this.m * c;
@@ -153,5 +210,6 @@
       if (this.anims.length) this.draw();
     }
   }
+  BoardView.all = new Set(); BoardView.hold = false;   // hold: the page is being resized by two fingers, so stretch the picture for now
   root.GoBoard = { BoardView, stone, shade, wood, inkRing, inkX, hash, INK, BLUE };
 })(self);

@@ -8,13 +8,13 @@
     let L = GoLessons.get(id); if (!L) { App.go('path'); return null; }
     const item = GoPath.FLAT.find(i => i.id === id); let i = arg && arg.step || 0, misses = 0, run = 0, dead = false, kill = null, flow = null, over = false, at = 0;
     const board = el('div.board'), panel = el('div.paper.note'), desk = el('div.desk', null, Pocket.exit('path'), el('div.left', null, el('div.slab', null, board)), el('div.right', null, panel)); m.className = 'lesson'; m.append(desk);
-    const bv = new GoBoard.BoardView(board, { n: L.steps[0].n || 9, coords: true }); Pocket.aim(bv, desk);
+    const bv = new GoBoard.BoardView(board, { n: L.steps[0].n || 9, coords: true, zoom: true }); Pocket.aim(bv, desk);
     const point = n => { const p = bv.b.parse(n); if (bv.b.c[p] === undefined || bv.b.c[p] === 3) return; const k = new Map(bv.marks); k.set(p, { t: 'ring' }); bv.set({ marks: k }); clearTimeout(point.t); const was = run; point.t = setTimeout(() => { if (was === run) { const q = new Map(bv.marks); if (keep.has(p)) q.set(p, keep.get(p)); else q.delete(p); bv.set({ marks: q }); } }, 1300); }; let keep = new Map();
     const put = (snap, o) => { keep = snap.marks; bv.set({ marks: new Map(snap.marks), zones: snap.zones.size ? snap.zones : null }); bv.sync(snap.b, Object.assign({ last: snap.last }, o)); };
     const top = () => el('div.top', null, el('span', null, L.title), el('span.steps', { role: 'img', 'aria-label': T('Part {0} of {1}', i + 1, L.steps.length) }, L.steps.map((_, k) => el('i' + (k < i ? '.done' : k === i ? '.on' : '')))));
     const head = () => { panel.textContent = ''; panel.append(top()); };
-    const strip = (box, o) => { if (flow) flow.stop(); return flow = Pocket.flow(box, o); };
-    const fresh = s => { run++; Voice.stop(); const sc = new Scene(s); if (bv.n !== sc.b.N || String(bv.crop) !== String(s.crop || [0, 0, sc.b.N - 1, sc.b.N - 1])) bv.resetN(sc.b.N, s.crop); bv.o.onPlay = bv.o.onTap = null; bv.set({ labels: new Map(), nums: null, own: null }); return sc; };
+    let seen = null; const strip = (box, o) => { if (flow) flow.stop(); return flow = Pocket.flow(box, o); };
+    const fresh = s => { run++; Voice.stop(); const sc = new Scene(s); if (bv.n !== sc.b.N || String(bv.crop) !== String(s.crop || [0, 0, sc.b.N - 1, sc.b.N - 1])) bv.resetN(sc.b.N, s.crop); if (seen !== s) bv.whole(0); seen = s; bv.o.onPlay = bv.o.onTap = null; bv.set({ labels: new Map(), nums: null, own: null }); return sc; };
     const onward = () => { if (i < L.steps.length - 1) { i++; step(); } else finish(); };
 
     function step(from) { if (kill) kill(); kill = null; over = false; m.classList.remove('done'); const s = L.steps[i]; desk.classList.toggle('wide', s.t === 'choice'); if (s.t === 'clip') clip(s, typeof from === 'number' ? from : 0); else task(s); if (innerWidth < 700) scrollTo({ top: 0, behavior: 'auto' }); }
@@ -64,7 +64,7 @@
       if (s.t === 'point') {
         const where = {}; if (s.labels) { bv.set({ labels: new Map(Object.entries(s.labels).map(([k, v]) => [b0.parse(v), k])) }); for (const [k, v] of Object.entries(s.labels)) where[k] = new Set([b0.parse(v)]); } else for (const [k, v] of Object.entries(s.groups)) { const g = GoCoach0.groupAt(b0, b0.parse(v)); where[k] = new Set(g); }
         /* small boards: a tap close to one of the choices counts as that one */
-        const near = p => { const far = q => Math.hypot(b0.x(p) - b0.x(q), b0.y(p) - b0.y(q)); let best = null, d = bv.cell < 30 ? 1.6 : 0.1; for (const k of Object.keys(where)) for (const q of where[k]) if (far(q) <= d) { d = far(q); best = k; } return best; };
+        const near = p => { const far = q => Math.hypot(b0.x(p) - b0.x(q), b0.y(p) - b0.y(q)); let best = null, d = bv.finger < 30 ? 1.6 : 0.1; for (const k of Object.keys(where)) for (const q of where[k]) if (far(q) <= d) { d = far(q); best = k; } return best; };
         bv.setTurn(1, true); bv.enabled = true; bv.o.onTap = p => { const k = near(p); if (!k) return true; if (k === s.answer) { if (s.after) { sc.run(s.after); put({ b: sc.b, marks: sc.marks, zones: sc.zones, last: 0 }); } if (s.labels) GoSound.stone(); right(s.why); } else { misses++; speak('mistake', s.labels ? T('Not {0}. Have another look.', k) : 'Not that one. Have another look.'); } return true; }; bv.cv.style.cursor = 'pointer'; return;
       }
       bv.setTurn(1, true);

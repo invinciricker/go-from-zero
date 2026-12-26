@@ -6,6 +6,8 @@
   L.add('fr', 'ui', {
     /* le cadre */
     'Main': 'Menu', 'Path': 'Parcours', 'Play': 'Jouer', 'Practice': 'Exercices', 'Language': 'Langue', 'Players and settings': 'Joueurs et réglages', 'Sound is on': 'Son activé', 'Sound is off': 'Son coupé', 'Loading': 'Chargement', 'Leave': 'Quitter',
+    'Text size': 'Taille du texte', 'Smaller': 'Plus petit', 'Bigger': 'Plus grand', 'Full screen': 'Plein écran', 'Leave full screen': 'Quitter le plein écran', 'Zoom in on the board': 'Voir le plateau de plus près', 'Show the whole board': 'Voir tout le plateau',
+    'You can also pinch with two fingers: the text to resize everything, the board to get closer.': 'Tu peux aussi pincer avec deux doigts : le texte pour tout agrandir ou réduire, le plateau pour le voir de plus près.',
     'The opponent and the coach run on KataGo, an open-source Go engine, inside this page.': "L'adversaire et le coach s'appuient sur KataGo, un programme de go libre qui tourne directement dans cette page.",
     "Who's playing?": 'Qui joue ?', "Pick your bowl. Everyone's lessons, games and puzzles are kept apart.": 'Prends ton bol. Chacun a ses propres leçons, parties et exercices.', "Pick a bowl and add your name. That's all it takes.": "Prends un bol et ajoute ton nom. C'est tout.",
     '{0} of {1} done': '{0} sur {1}', 'not started': 'pas encore commencé', 'Someone new': "Quelqu'un d'autre", 'add a player': 'ajouter un joueur', 'Add a player': 'Ajouter un joueur', 'Add': 'Ajouter', 'Name': 'Nom', 'Cancel': 'Annuler', 'Save': 'Enregistrer', 'Close': 'Fermer',
