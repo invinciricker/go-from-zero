@@ -4,6 +4,8 @@
    into a sentence, so a game can be read back later in the other language. */
 (function (root) {
   'use strict';
+  /* this is the first script on the page, so it can notice when one of the others doesn't arrive. start.js, the last one, then deals with it, and is asked for again if it is the one that's missing */
+  let asked = 0; if (root.document) addEventListener('error', e => { const s = e.target; if (!s || s.tagName !== 'SCRIPT') return; if (!/start\.js/.test(s.src)) { root.lost = s.src; return; } if (asked++ < 3) setTimeout(() => { const n = document.createElement('script'); n.src = s.src; document.body.append(n); }, 700 * asked); }, true);
   const packs = {}, subs = new Set(), missing = new Set(), made = new Set();   // made: finished sentences, so the checks don't take them for untranslated ones
   const L = { cur: 'en', packs, missing, codes: ['en', 'fr'] };
   L.add = (code, part, o) => { const p = packs[code] = packs[code] || { ui: {}, coach: {} }; p[part] = Object.assign(p[part] || {}, o); };

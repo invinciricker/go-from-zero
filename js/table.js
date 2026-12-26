@@ -45,7 +45,7 @@
   G.open = async () => { st = Object.assign(fresh(code()), { make: true }); for (const id of Object.keys(S.people)) st.dirty['person/' + id] = 1; for (const id of Object.keys(S.matches)) st.dirty['match/' + id] = 1; S.table(handle); await sync(); if (G.gone || fails) { st = null; save(); G.gone = false; fails = 0; S.table(null); S.shared = false; S.tell(); return false; } return true; };
   /* sit down at somebody's table. Whoever has already played on this device comes along; the same name means the same person. */
   G.join = async c => {
-    let r; try { r = await rpc({ p_code: c, p_since: 0, p_put: [] }); } catch (e) { return 'offline'; } if (r.none) return 'none'; const old = st ? [] : Object.values(S.people).filter(active), was = S.people[S.me]; st = fresh(c); S.people = {}; S.matches = {}; for (const d of r.docs) apply(d); st.rev = r.rev; let me = null;
+    let r; for (let i = 0; !r; i++) try { r = await rpc({ p_code: c, p_since: 0, p_put: [] }); } catch (e) { if (i > 1 || navigator.onLine === false) return 'offline'; await new Promise(f => setTimeout(f, 900 * (i + 1))); } if (r.none) return 'none'; const old = st ? [] : Object.values(S.people).filter(active), was = S.people[S.me]; st = fresh(c); S.people = {}; S.matches = {}; for (const d of r.docs) apply(d); st.rev = r.rev; let me = null;
     for (const p of old) { const twin = S.list().find(q => q.name.trim().toLowerCase() === p.name.trim().toLowerCase()), id = twin ? twin.id : p.id; S.people[id] = twin ? S.merge(twin, Object.assign({}, p, { id, name: twin.name })) : p; st.dirty['person/' + id] = 1; if (was && was.id === p.id) me = id; }
     G.gone = false; fails = 0; S.shared = S.ready = true; S.sit(me); S.keep(); save(); S.table(handle); S.tell(); plan(30); return 'ok';
   };

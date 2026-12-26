@@ -1,11 +1,12 @@
 /* worker.js: the engine and the coach, off the main thread so the board stays smooth.
    Messages in: {id, op, ...}. Messages out: {id, ok, ...} or {id, err}, plus {load: 0..1} while starting. */
-importScripts('lang.js', 'coach-en.js', 'go-core.js', 'tactics.js', 'net.js', 'nn-wasm.js', 'engine.js', 'coach.js', 'race.js');
+/* on a bad connection a piece may take a second try */
+for (const f of ['lang.js', 'coach-en.js', 'go-core.js', 'tactics.js', 'net.js', 'nn-wasm.js', 'engine.js', 'coach.js', 'race.js']) for (let i = 0; ; i++) try { importScripts(f); break; } catch (e) { if (i > 2) throw e; }
 let engine = null, memo = {}, stopId = 0;
 const { PASS } = Go;
 
 async function boot(total) {
-  const r = await fetch('../engine/net.json'); if (!r.ok) throw new Error('network file ' + r.status);
+  let r; for (let i = 0; ; i++) try { r = await fetch('../engine/net.json'); if (!r.ok) throw new Error('network file ' + r.status); break; } catch (e) { if (i > 2) throw e; await new Promise(f => setTimeout(f, 700 * (i + 1))); }
   let text = ''; const rd = r.body && r.body.getReader ? r.body.getReader() : null;
   if (rd) { const dec = new TextDecoder(); let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; text += dec.decode(value, { stream: true }); postMessage({ load: Math.min(0.97, n / (total || 4.1e6)) }); } }
   else text = await r.text();
